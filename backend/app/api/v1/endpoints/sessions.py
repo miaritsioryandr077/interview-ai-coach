@@ -1,14 +1,20 @@
-from typing import List, Optional
+from datetime import date
+from typing import List, Literal, Optional
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from sqlalchemy.orm import Session
 from app.api.deps import get_current_user, get_db
+from app.models.session import SessionStatus
 from app.models.user import User
 from app.repositories.session import session_repository
 from app.schemas.analysis import AnalysisResponse
 from app.schemas.response import ResponseCreate, TranscriptionResponse
 from app.schemas.response import ResponseResponse as ResponseSchema
-from app.schemas.session import SessionResponse
+from app.schemas.session import (
+    SessionComparisonResponse,
+    SessionListResponse,
+    SessionResponse,
+)
 from app.services.audio_service import audio_service
 from app.services.interview_service import interview_service
 
@@ -20,8 +26,60 @@ def get_my_sessions(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Liste les sessions d'entretien de l'utilisateur authentifié."""
+    """Liste historique (rétrocompatible) des sessions de l'utilisateur.
+
+    Conservée telle quelle pour le frontend existant. La version paginée et
+    filtrable est ``GET /api/v1/sessions`` (sans slash final).
+    """
     return interview_service.get_my_sessions(db, current_user)
+
+
+@router.get("", response_model=SessionListResponse)
+def list_sessions(
+    limit: int = Query(20, ge=1, le=100, description="Taille de page (max 100)"),
+    offset: int = Query(0, ge=0, description="Décalage de pagination"),
+    session_status: Optional[SessionStatus] = Query(
+        None, alias="status", description="in_progress ou completed"
+    ),
+    context_id: Optional[int] = Query(None, ge=1, description="Filtrer par préparation"),
+    analyzed: Optional[bool] = Query(None, description="Filtrer sur l'existence d'une analyse"),
+    date_from: Optional[date] = Query(None, description="Date de début minimale (incluse)"),
+    date_to: Optional[date] = Query(None, description="Date de début maximale (incluse)"),
+    sort: Literal["started_at", "score"] = Query("started_at"),
+    order: Literal["asc", "desc"] = Query("desc"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Liste paginée, filtrée et triable des sessions.
+
+    ``context_id`` appartenant à un autre utilisateur → 404 (isolation stricte).
+    """
+    return interview_service.list_sessions(
+        db,
+        current_user,
+        limit=limit,
+        offset=offset,
+        session_status=session_status,
+        context_id=context_id,
+        analyzed=analyzed,
+        date_from=date_from,
+        date_to=date_to,
+        sort=sort,
+        order=order,
+    )
+
+
+@router.get("/compare", response_model=SessionComparisonResponse)
+def compare_sessions(
+    ids: str = Query(
+        ...,
+        description="2 à 4 identifiants de session séparés par des virgules, ex: 1,2",
+    ),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Compare les scores de 2 à 4 sessions de l'utilisateur."""
+    return interview_service.compare_sessions(db, current_user, ids)
 
 
 @router.get("/{session_id}", response_model=SessionResponse)
