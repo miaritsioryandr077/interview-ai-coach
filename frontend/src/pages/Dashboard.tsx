@@ -1,307 +1,492 @@
-import React, { useState, useEffect } from 'react';
-import { Document } from '../types/document';
-import { Context } from '../types/context';
-import { InterviewSession as InterviewSessionData } from '../types/session';
-import { Question } from '../types/question';
-import { documentService } from '../services/documentService';
-import { contextService } from '../services/contextService';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  AlertCircle,
+  ArrowRight,
+  BarChart3,
+  BookOpen,
+  Clock,
+  Eye,
+  FileText,
+  Loader2,
+  Play,
+  RefreshCw,
+  Sparkles,
+  Target,
+  TrendingUp,
+} from 'lucide-react';
+import { dashboardService } from '../services/dashboardService';
 import { sessionService } from '../services/sessionService';
-import { progressService } from '../services/progressService';
-import { useNavigate } from 'react-router-dom';
-import { BookOpen, PlusCircle, Loader2, Sparkles, AlertCircle, Play } from 'lucide-react';
+import { DashboardData } from '../types/dashboard';
+import { SessionSummary } from '../types/session';
+
+const CRITERIA_LABELS: Record<string, string> = {
+  pertinence: 'Pertinence',
+  structure: 'Structure',
+  clarte: 'Clarté',
+  vocabulaire: 'Vocabulaire',
+};
+
+const formatDate = (value?: string | null): string =>
+  value
+    ? new Date(value).toLocaleString('fr-FR', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      })
+    : '—';
+
+const formatScore = (value?: number | null): string =>
+  value != null ? `${value}/10` : '—';
+
+const StatusBadge: React.FC<{ status: SessionSummary['status'] }> = ({
+  status,
+}) => (
+  <span
+    className={`text-xs px-2 py-0.5 rounded-full ${
+      status === 'in_progress'
+        ? 'bg-amber-500/20 text-amber-400'
+        : 'bg-emerald-500/20 text-emerald-400'
+    }`}
+  >
+    {status === 'in_progress' ? 'En cours' : 'Terminée'}
+  </span>
+);
+
+const StatCard: React.FC<{
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  hint?: string;
+}> = ({ icon, label, value, hint }) => (
+  <div className="bg-gray-800/60 border border-gray-700 rounded-xl p-5">
+    <div className="flex items-center gap-2 text-gray-400 text-sm">
+      <span className="text-brand-400">{icon}</span>
+      {label}
+    </div>
+    <p className="text-2xl font-bold text-white mt-2">{value}</p>
+    {hint && <p className="text-xs text-gray-500 mt-1">{hint}</p>}
+  </div>
+);
+
+const SessionRow: React.FC<{
+  session: SessionSummary;
+  onResume: (session: SessionSummary) => void;
+  onResults: (sessionId: number) => void;
+}> = ({ session, onResume, onResults }) => (
+  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-gray-900/60 border border-gray-700 rounded-xl p-4">
+    <div className="space-y-1 min-w-0">
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-white font-medium truncate">
+          {session.preparation_title}
+        </p>
+        <StatusBadge status={session.status} />
+        {session.analyzed && (
+          <span className="text-xs px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-400">
+            Analysée
+          </span>
+        )}
+      </div>
+      <p className="text-xs text-gray-400">
+        {formatDate(session.started_at)} · {session.answered_count}/
+        {session.total_questions} réponse(s)
+      </p>
+    </div>
+    <div className="flex items-center gap-3 shrink-0">
+      <span className="text-brand-400 font-semibold">
+        {formatScore(session.overall_score)}
+      </span>
+      {session.status === 'in_progress' ? (
+        <button
+          onClick={() => onResume(session)}
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-emerald-400"
+        >
+          <Play className="w-4 h-4" /> Reprendre
+        </button>
+      ) : (
+        <button
+          onClick={() => onResults(session.id)}
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-brand-400"
+        >
+          <Eye className="w-4 h-4" /> Résultats
+        </button>
+      )}
+    </div>
+  </div>
+);
+
+const DashboardSkeleton: React.FC = () => (
+  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+    <div className="h-9 w-72 bg-gray-800 rounded animate-pulse" />
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      {Array.from({ length: 4 }).map((_, index) => (
+        <div
+          key={index}
+          className="h-28 bg-gray-800/60 border border-gray-700 rounded-xl animate-pulse"
+        />
+      ))}
+    </div>
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="lg:col-span-2 space-y-4">
+        <div className="h-56 bg-gray-800/60 border border-gray-700 rounded-xl animate-pulse" />
+        <div className="h-56 bg-gray-800/60 border border-gray-700 rounded-xl animate-pulse" />
+      </div>
+      <div className="space-y-4">
+        <div className="h-56 bg-gray-800/60 border border-gray-700 rounded-xl animate-pulse" />
+        <div className="h-56 bg-gray-800/60 border border-gray-700 rounded-xl animate-pulse" />
+      </div>
+    </div>
+  </div>
+);
 
 export const Dashboard: React.FC = () => {
   const navigate = useNavigate();
-  const [starting, setStarting] = useState<Record<number, boolean>>({});
-  const [cvs, setCvs] = useState<Document[]>([]);
-  const [jobs, setJobs] = useState<Document[]>([]);
-  const [contexts, setContexts] = useState<Context[]>([]);
-  const [questionsMap, setQuestionsMap] = useState<Record<number, Question[]>>({});
-  const [sessionsMap, setSessionsMap] = useState<Record<number, InterviewSessionData>>({});
-  const [progressMap, setProgressMap] = useState<Record<number, any>>({});
-  const [generating, setGenerating] = useState<Record<number, boolean>>({});
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [starting, setStarting] = useState<Record<number, boolean>>({});
 
-  const [selectedCv, setSelectedCv] = useState<string>('');
-  const [selectedJob, setSelectedJob] = useState<string>('');
-  const [notes, setNotes] = useState('');
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const docs = await documentService.getMyDocuments();
-        setCvs(docs.filter(d => d.document_type === 'cv'));
-        setJobs(docs.filter(d => d.document_type === 'job_offer'));
-
-        const ctxs = await contextService.getMyContexts();
-        setContexts(ctxs);
-
-        // Sessions existantes pour permettre la reprise.
-        try {
-          const sessions = await sessionService.getMySessions();
-          const smap: Record<number, InterviewSessionData> = {};
-          for (const s of sessions) {
-            if (s.status === 'in_progress') {
-              if (!smap[s.context_id] || new Date(s.started_at) > new Date(smap[s.context_id].started_at)) {
-                smap[s.context_id] = s;
-              }
-            }
-          }
-          setSessionsMap(smap);
-        } catch {
-          // Non bloquant.
-        }
-
-        // Load existing questions for each context
-        const qMap: Record<number, Question[]> = {};
-        for (const ctx of ctxs) {
-          try {
-            const qs = await contextService.getContextQuestions(ctx.id);
-            const containsMockQuestion = qs.some(q => q.text.startsWith('[Mock]'));
-            if (qs.length > 0 && !containsMockQuestion) {
-              qMap[ctx.id] = qs;
-            }
-          } catch (err) {
-            // Ignore error if questions not yet generated
-          }
-        }
-        setQuestionsMap(qMap);
-
-        // Progression par préparation (best-effort)
-        const pMap: Record<number, any> = {};
-        await Promise.all(
-          ctxs.map(async (ctx) => {
-            try {
-              const p = await progressService.getPreparationProgress(ctx.id);
-              pMap[ctx.id] = p;
-            } catch {
-              // ignore
-            }
-          }),
-        );
-        setProgressMap(pMap);
-      } catch (err) {
-        console.error("Erreur lors du chargement des données", err);
-      }
-    };
-    fetchData();
-  }, []);
-
-  const handleCreateContext = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedCv || !selectedJob) return;
-
+  const load = useCallback(async () => {
     try {
       setLoading(true);
-      await contextService.createContext({
-        cv_id: parseInt(selectedCv),
-        job_id: parseInt(selectedJob),
-        notes
-      });
-      // Refresh contexts
-      const ctxs = await contextService.getMyContexts();
-      setContexts(ctxs);
-
-      // Reset form
-      setSelectedCv('');
-      setSelectedJob('');
-      setNotes('');
-      alert("Préparation créée avec succès !");
+      setError(null);
+      const dashboard = await dashboardService.getDashboard();
+      setData(dashboard);
     } catch (err: any) {
-      alert("Erreur lors de la création de la préparation.");
+      setError(err.message || 'Impossible de charger le tableau de bord.');
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const handleResume = (session: SessionSummary) => {
+    navigate(`/interview/${session.id}`);
   };
 
-  const handleStartInterview = async (contextId: number) => {
+  const handleResults = (sessionId: number) => {
+    navigate(`/sessions/${sessionId}/results`);
+  };
+
+  const handleStart = async (contextId: number) => {
+    setStarting((prev) => ({ ...prev, [contextId]: true }));
+    setError(null);
     try {
-      setStarting(prev => ({ ...prev, [contextId]: true }));
-      setError(null);
-      const existing = sessionsMap[contextId];
-      if (existing) {
-        navigate(`/interview/${existing.id}`);
-        return;
-      }
       const session = await sessionService.startSession(contextId);
       navigate(`/interview/${session.id}`);
     } catch (err: any) {
-      console.error(err);
       setError(err.message || "Impossible de démarrer l'entretien.");
     } finally {
-      setStarting(prev => ({ ...prev, [contextId]: false }));
+      setStarting((prev) => ({ ...prev, [contextId]: false }));
     }
   };
 
-  const handleGenerateQuestions = async (contextId: number) => {
-    try {
-      setGenerating(prev => ({ ...prev, [contextId]: true }));
-      setError(null);
-      const generatedQs = await contextService.generateQuestions(contextId);
-      setQuestionsMap(prev => ({ ...prev, [contextId]: generatedQs }));
-    } catch (err: any) {
-      console.error(err);
-      setError("Erreur lors de la génération des questions. Vérifiez que la clé API est bien configurée.");
-    } finally {
-      setGenerating(prev => ({ ...prev, [contextId]: false }));
-    }
-  };
+  if (loading) {
+    return <DashboardSkeleton />;
+  }
+
+  if (error && !data) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
+        <AlertCircle className="w-10 h-10 text-red-400 mx-auto" />
+        <h1 className="text-xl font-bold text-white">
+          Impossible de charger le tableau de bord
+        </h1>
+        <p className="text-gray-400">{error}</p>
+        <button
+          onClick={load}
+          className="inline-flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-brand-400"
+        >
+          <RefreshCw className="w-4 h-4" /> Réessayer
+        </button>
+      </div>
+    );
+  }
+
+  if (!data) {
+    return null;
+  }
+
+  const {
+    counts,
+    average_score,
+    recent_sessions,
+    preparations,
+    in_progress_sessions,
+    weakest_criteria,
+  } = data;
+
+  const isEmpty = counts.preparations === 0 && counts.sessions_total === 0;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-10 space-y-8">
-      <h1 className="text-3xl font-extrabold text-white">Dashboard & Préparations</h1>
-      
-      {error && (
-        <div className="flex items-center gap-2 text-red-400 text-sm bg-red-500/10 px-4 py-3 rounded-lg border border-red-500/20">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-extrabold text-white">
+            Tableau de bord
+          </h1>
+          <p className="text-gray-400 mt-1">
+            Vue d'ensemble de vos documents, préparations et entretiens.
+          </p>
+        </div>
+        <Link
+          to="/preparations"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-brand-400"
+        >
+          <Sparkles className="w-4 h-4" /> Nouvelle préparation
+        </Link>
+      </header>
+
+      {error && data && (
+        <div
+          role="alert"
+          className="flex items-center gap-2 text-red-400 text-sm bg-red-500/10 px-4 py-3 rounded-lg border border-red-500/20"
+        >
           <AlertCircle className="w-5 h-5 flex-shrink-0" />
           {error}
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        
-        {/* Colonne Gauche : Formulaire de création */}
-        <div className="glass-card p-6 rounded-2xl border border-gray-800 self-start">
-          <h2 className="text-xl font-bold text-white flex items-center gap-2 mb-4">
-            <PlusCircle className="w-5 h-5 text-brand-400" />
-            Créer une préparation
-          </h2>
-          <form onSubmit={handleCreateContext} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-400 mb-1">Sélectionner votre CV</label>
-              <select 
-                value={selectedCv} 
-                onChange={e => setSelectedCv(e.target.value)}
-                className="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none"
-                required
-              >
-                <option value="">-- Choisir un CV --</option>
-                {cvs.map(cv => <option key={cv.id} value={cv.id}>{cv.original_filename}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-400 mb-1">Sélectionner l'offre d'emploi</label>
-              <select 
-                value={selectedJob} 
-                onChange={e => setSelectedJob(e.target.value)}
-                className="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none"
-                required
-              >
-                <option value="">-- Choisir une Offre --</option>
-                {jobs.map(job => <option key={job.id} value={job.id}>{job.original_filename}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-400 mb-1">Notes (Optionnel)</label>
-              <textarea 
-                value={notes}
-                onChange={e => setNotes(e.target.value)}
-                className="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none"
-                rows={3}
-                placeholder="Ex: Je veux insister sur mes compétences cloud..."
-              />
-            </div>
-            <button 
-              type="submit" 
-              disabled={loading || !selectedCv || !selectedJob}
-              className="w-full py-3 bg-brand-600 hover:bg-brand-500 text-white font-semibold rounded-xl transition disabled:opacity-50"
-            >
-              {loading ? "Création en cours..." : "Créer la préparation"}
-            </button>
-          </form>
-        </div>
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard
+          icon={<FileText className="w-4 h-4" />}
+          label="Documents"
+          value={String(counts.cv_documents + counts.job_offer_documents)}
+          hint={`${counts.cv_documents} CV · ${counts.job_offer_documents} offre(s)`}
+        />
+        <StatCard
+          icon={<BookOpen className="w-4 h-4" />}
+          label="Préparations"
+          value={String(counts.preparations)}
+        />
+        <StatCard
+          icon={<Clock className="w-4 h-4" />}
+          label="Sessions"
+          value={String(counts.sessions_total)}
+          hint={`${counts.sessions_completed} terminée(s) · ${counts.sessions_in_progress} en cours`}
+        />
+        <StatCard
+          icon={<TrendingUp className="w-4 h-4" />}
+          label="Score moyen"
+          value={formatScore(average_score)}
+          hint={`${counts.sessions_analyzed} session(s) analysée(s)`}
+        />
+      </section>
 
-        {/* Colonne Droite : Liste des préparations */}
-        <div className="space-y-4">
-          <h2 className="text-xl font-bold text-white flex items-center gap-2 mb-4">
-            <BookOpen className="w-5 h-5 text-indigo-400" />
-            Mes préparations
-          </h2>
-          {contexts.length === 0 ? (
-            <div className="text-gray-400 p-4 border border-gray-800 rounded-xl bg-gray-900/50">
-              Aucune préparation pour l'instant.
-            </div>
-          ) : (
-            contexts.map(ctx => (
-              <div key={ctx.id} className="p-5 bg-gray-900/50 rounded-xl border border-gray-800 space-y-4">
-                <div className="text-sm text-gray-400 flex justify-between">
-                  <span>Créée le {new Date(ctx.created_at).toLocaleDateString()}</span>
-                  <span>ID: #{ctx.id}</span>
-                </div>
-                <div className="text-white bg-gray-800/50 p-3 rounded-lg text-sm">
-                  <p><strong>CV:</strong> {ctx.cv?.original_filename}</p>
-                  <p><strong>Offre:</strong> {ctx.job?.original_filename}</p>
-                  {ctx.notes && <p className="italic text-gray-400 mt-2">"{ctx.notes}"</p>}
-                </div>
-                
-                {/* Generation Area */}
-                {!questionsMap[ctx.id] ? (
-                  <button
-                    onClick={() => handleGenerateQuestions(ctx.id)}
-                    disabled={generating[ctx.id]}
-                    className="w-full py-2.5 bg-indigo-600/20 text-indigo-400 hover:bg-indigo-600/30 font-semibold rounded-lg transition flex items-center justify-center gap-2 disabled:opacity-50"
-                  >
-                    {generating[ctx.id] ? (
-                      <><Loader2 className="w-4 h-4 animate-spin" /> Génération en cours...</>
-                    ) : (
-                      <><Sparkles className="w-4 h-4" /> Générer les questions</>
-                    )}
-                  </button>
-                ) : (
-                  <div className="mt-4 pt-4 border-t border-gray-800">
-                    <h3 className="text-lg font-bold text-white mb-3 flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-amber-400" />
-                      Questions générées
-                    </h3>
-                    {progressMap[ctx.id] && (
-                      <div className="mb-3 text-xs text-gray-400">
-                        {progressMap[ctx.id].total_completed} entretien(s) terminé(s)
-                        {progressMap[ctx.id].average_overall != null
-                          ? ` · Score moyen ${progressMap[ctx.id].average_overall}/10`
-                          : ""}
-                      </div>
-                    )}
-                    <button
-                      onClick={() => handleStartInterview(ctx.id)}
-                      disabled={starting[ctx.id]}
-                      className="w-full mb-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg transition flex items-center justify-center gap-2 disabled:opacity-50"
-                    >
-                      {starting[ctx.id] ? (
-                        <><Loader2 className="w-4 h-4 animate-spin" /> Démarrage...</>
-                      ) : sessionsMap[ctx.id] ? (
-                        <><Play className="w-4 h-4" /> Reprendre l'entretien</>
-                      ) : (
-                        <><Play className="w-4 h-4" /> Commencer l'entretien</>
-                      )}
-                    </button>
-                    <div className="space-y-3">
-                      {questionsMap[ctx.id].map((q, idx) => (
-                        <div key={q.id || idx} className="bg-gray-800/80 p-3 rounded-lg border border-gray-700">
-                          <div className="flex gap-2 mb-2 text-xs font-semibold uppercase tracking-wider">
-                            <span className="bg-brand-500/20 text-brand-400 px-2 py-0.5 rounded">
-                              {q.category}
-                            </span>
-                            <span className={`px-2 py-0.5 rounded ${
-                              q.difficulty === 'hard' ? 'bg-red-500/20 text-red-400' :
-                              q.difficulty === 'easy' ? 'bg-emerald-500/20 text-emerald-400' :
-                              'bg-amber-500/20 text-amber-400'
-                            }`}>
-                              {q.difficulty}
-                            </span>
-                          </div>
-                          <p className="text-gray-200 text-sm">{idx + 1}. {q.text}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+      {isEmpty ? (
+        <section className="text-center py-16 bg-gray-800/40 border border-gray-700 rounded-xl">
+          <Sparkles className="w-10 h-10 text-gray-500 mx-auto mb-3" />
+          <p className="text-gray-300 font-medium">
+            Votre tableau de bord est encore vide.
+          </p>
+          <p className="text-gray-500 text-sm mt-1">
+            Importez un CV et une offre d'emploi, puis créez votre première
+            préparation pour démarrer un entretien.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 mt-5">
+            <Link
+              to="/documents"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm font-medium transition"
+            >
+              <FileText className="w-4 h-4" /> Importer des documents
+            </Link>
+            <Link
+              to="/preparations"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-sm font-medium transition"
+            >
+              <ArrowRight className="w-4 h-4" /> Créer une préparation
+            </Link>
+          </div>
+        </section>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-6">
+            {in_progress_sessions.length > 0 && (
+              <section className="space-y-3">
+                <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                  <Play className="w-5 h-5 text-emerald-400" /> Sessions à
+                  reprendre
+                </h2>
+                {in_progress_sessions.map((session) => (
+                  <SessionRow
+                    key={session.id}
+                    session={session}
+                    onResume={handleResume}
+                    onResults={handleResults}
+                  />
+                ))}
+              </section>
+            )}
+
+            <section className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                  <Clock className="w-5 h-5 text-brand-400" /> Dernières
+                  sessions
+                </h2>
+                <Link
+                  to="/history"
+                  className="text-sm text-brand-400 hover:text-brand-300"
+                >
+                  Tout l'historique
+                </Link>
               </div>
-            ))
-          )}
+              {recent_sessions.length === 0 ? (
+                <div className="bg-gray-800/40 border border-gray-700 rounded-xl p-6 text-sm text-gray-400">
+                  Aucune session pour le moment. Choisissez une préparation
+                  ci-contre pour commencer.
+                </div>
+              ) : (
+                recent_sessions.map((session) => (
+                  <SessionRow
+                    key={session.id}
+                    session={session}
+                    onResume={handleResume}
+                    onResults={handleResults}
+                  />
+                ))
+              )}
+            </section>
+          </div>
+
+          <div className="space-y-6">
+            <section className="space-y-3">
+              <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                <BookOpen className="w-5 h-5 text-indigo-400" /> Préparations
+              </h2>
+              {preparations.length === 0 ? (
+                <div className="bg-gray-800/40 border border-gray-700 rounded-xl p-6 text-sm text-gray-400">
+                  Aucune préparation.{' '}
+                  <Link
+                    to="/preparations"
+                    className="text-brand-400 hover:text-brand-300"
+                  >
+                    Créer la première
+                  </Link>
+                  .
+                </div>
+              ) : (
+                preparations.map((preparation) => {
+                  const inProgress = in_progress_sessions.find(
+                    (session) => session.context_id === preparation.id,
+                  );
+                  return (
+                    <div
+                      key={preparation.id}
+                      className="bg-gray-800/60 border border-gray-700 rounded-xl p-4 space-y-3"
+                    >
+                      <div>
+                        <p className="text-white font-semibold">
+                          {preparation.title}
+                        </p>
+                        <p className="text-xs text-gray-400 mt-0.5">
+                          {preparation.cv_filename ?? 'CV'} ·{' '}
+                          {preparation.job_filename ?? 'Offre'}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap gap-2 text-xs">
+                        <span className="px-2 py-0.5 rounded bg-gray-900/70 text-gray-300">
+                          {preparation.questions_count} question(s)
+                        </span>
+                        <span className="px-2 py-0.5 rounded bg-gray-900/70 text-gray-300">
+                          {preparation.sessions_count} session(s)
+                        </span>
+                        {preparation.last_score != null && (
+                          <span className="px-2 py-0.5 rounded bg-brand-500/20 text-brand-400">
+                            Dernier score {preparation.last_score}/10
+                          </span>
+                        )}
+                      </div>
+                      {preparation.last_session_at && (
+                        <p className="text-xs text-gray-500">
+                          Dernière session :{' '}
+                          {formatDate(preparation.last_session_at)}
+                        </p>
+                      )}
+                      {preparation.questions_count === 0 ? (
+                        <Link
+                          to="/preparations"
+                          className="inline-flex items-center gap-1.5 text-sm text-brand-400 hover:text-brand-300"
+                        >
+                          <Sparkles className="w-4 h-4" /> Générer les questions
+                        </Link>
+                      ) : inProgress ? (
+                        <button
+                          onClick={() => handleResume(inProgress)}
+                          className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                        >
+                          <Play className="w-4 h-4" /> Reprendre
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => handleStart(preparation.id)}
+                          disabled={starting[preparation.id]}
+                          className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-sm font-medium transition disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-brand-400"
+                        >
+                          {starting[preparation.id] ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <Play className="w-4 h-4" />
+                          )}
+                          Commencer
+                        </button>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </section>
+
+            <section className="space-y-3">
+              <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                <Target className="w-5 h-5 text-amber-400" /> Critères à
+                améliorer
+              </h2>
+              <div className="bg-gray-800/60 border border-gray-700 rounded-xl p-4 space-y-3">
+                {weakest_criteria.length === 0 ? (
+                  <p className="text-sm text-gray-400">
+                    Aucune analyse disponible pour le moment. Terminez un
+                    entretien et lancez l'analyse pour identifier vos axes de
+                    progression.
+                  </p>
+                ) : (
+                  weakest_criteria.map((criterion) => (
+                    <div key={criterion.criterion}>
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-gray-300">
+                          {CRITERIA_LABELS[criterion.criterion] ??
+                            criterion.criterion}
+                        </span>
+                        <span className="text-amber-400 font-medium">
+                          {criterion.average_score}/10
+                        </span>
+                      </div>
+                      <div className="mt-1 h-2 bg-gray-900/70 rounded-full overflow-hidden">
+                        <div
+                          className="h-2 bg-amber-500 rounded-full"
+                          style={{
+                            width: `${(criterion.average_score / 10) * 100}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))
+                )}
+                <Link
+                  to="/progress"
+                  className="inline-flex items-center gap-1.5 text-sm text-brand-400 hover:text-brand-300 pt-1"
+                >
+                  <BarChart3 className="w-4 h-4" /> Voir ma progression
+                </Link>
+              </div>
+            </section>
+          </div>
         </div>
-        
-      </div>
+      )}
     </div>
   );
 };
+
+export default Dashboard;

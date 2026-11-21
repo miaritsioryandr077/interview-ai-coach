@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Bot, LogOut, User as UserIcon, Sparkles } from 'lucide-react';
-import { FileText, Clock, Globe } from 'lucide-react';
+import { BookOpen, FileText, Clock, Globe } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
   const { user, logout } = useAuth();
@@ -36,6 +36,14 @@ export const Navbar: React.FC = () => {
               >
                 <Sparkles className="w-4 h-4 text-brand-500" />
                 Dashboard
+              </Link>
+
+              <Link
+                to="/preparations"
+                className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-800 transition"
+              >
+                <BookOpen className="w-4 h-4 text-brand-500" />
+                Préparations
               </Link>
 
               <Link

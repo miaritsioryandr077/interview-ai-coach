@@ -6,10 +6,12 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
 import { Dashboard } from './pages/Dashboard';
+import { Preparations } from './pages/Preparations';
 import { Profile } from './pages/Profile';
 import { Documents } from './pages/Documents';
 import { InterviewSession } from './pages/InterviewSession';
 import { History } from './pages/History';
+import { Comparison } from './pages/Comparison';
 import { Progress } from './pages/Progress';
 import { SessionResults } from './pages/SessionResults';
 
@@ -33,6 +35,14 @@ export const App: React.FC = () => {
                 }
               />
               <Route
+                path="/preparations"
+                element={
+                  <ProtectedRoute>
+                    <Preparations />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
                 path="/profile"
                 element={
                   <ProtectedRoute>
@@ -45,6 +55,14 @@ export const App: React.FC = () => {
                 element={
                   <ProtectedRoute>
                     <History />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/history/compare"
+                element={
+                  <ProtectedRoute>
+                    <Comparison />
                   </ProtectedRoute>
                 }
               />
