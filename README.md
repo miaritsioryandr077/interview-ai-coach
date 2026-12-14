@@ -57,7 +57,7 @@ The goal is to offer a personalized, interactive, and evolving preparation exper
 | Area | Technologies |
 |---|---|
 | Backend | Python, FastAPI |
-| Frontend | TypeScript |
+| Frontend | Next.js, TypeScript, Tailwind CSS |
 | Database | PostgreSQL |
 | Artificial Intelligence | Google Gemini API |
 | Documents | PDF text extraction |
