@@ -64,7 +64,6 @@ The goal is to offer a personalized, interactive, and evolving preparation exper
 | Containerization | Docker, Docker Compose |
 | Version Control | Git, GitHub |
 
-> The frontend stack and the database system will be specified according to the actual dependencies and configuration of the repository.
 
 ## Project Architecture
 
