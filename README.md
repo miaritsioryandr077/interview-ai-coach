@@ -93,7 +93,6 @@ InterviewAI-Coach/
 └── README.md
 ```
 
-*This directory structure is indicative: it should be adapted to the actual organization of the repository.*
 
 ## Installation and Setup
 
@@ -218,27 +217,6 @@ The general workflow of InterviewAI Coach follows these steps:
 7. They answer the questions, by typing or by recording their voice (the recording is transcribed to text).
 8. Their answers are saved so they can be reviewed and used later.
 9. Upcoming analysis features will provide personalized feedback and let them track their progress.
-
-## Roadmap
-
-- [x] User authentication and management
-- [x] User profile management
-- [x] Résumé upload
-- [x] Job posting import
-- [x] PDF content extraction
-- [x] Preparation creation
-- [x] Personalized question generation with AI
-- [x] Text-based interview simulation
-- [x] Answer saving
-- [ ] Simulation history
-- [ ] Detailed results review
-- [ ] Resuming unfinished sessions
-- [ ] AI analysis of answers
-- [ ] Performance evaluation
-- [ ] Personalized tips and recommendations
-- [x] Progress dashboard
-- [x] Voice simulation
-- [x] Automatic transcription of answers
 
 ## Security
 
