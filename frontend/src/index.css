@@ -3,18 +3,72 @@
 @tailwind utilities;
 
 @layer base {
+  /* Thème clair — thème par défaut de l'application. */
+  :root {
+    color-scheme: light;
+    --app-bg: 246 248 252;
+    --app-surface: 255 255 255;
+    --app-surface-2: 241 245 249;
+    --app-input: 255 255 255;
+    --app-border: 226 232 240;
+    --app-border-subtle: 226 232 240;
+    --app-border-strong: 203 213 225;
+    --app-text: 15 23 42;
+    --app-text-2: 51 65 85;
+    --app-muted: 100 116 139;
+    --app-subtle: 148 163 184;
+    --app-hover: 241 245 249;
+    --app-hover-strong: 226 232 240;
+  }
+
+  /* Thème sombre — reprend la palette historique de l'application. */
+  .dark {
+    color-scheme: dark;
+    --app-bg: 11 15 25;
+    --app-surface: 23 31 43;
+    --app-surface-2: 15 20 32;
+    --app-input: 17 24 39;
+    --app-border: 55 65 81;
+    --app-border-subtle: 31 41 55;
+    --app-border-strong: 75 85 99;
+    --app-text: 255 255 255;
+    --app-text-2: 209 213 219;
+    --app-muted: 156 163 175;
+    --app-subtle: 107 114 128;
+    --app-hover: 31 41 55;
+    --app-hover-strong: 55 65 81;
+  }
+
+  html {
+    @apply bg-app-bg;
+  }
+
   body {
-    @apply bg-[#0b0f19] text-gray-100 min-h-screen font-sans;
+    @apply bg-app-bg text-app-text min-h-screen font-sans antialiased;
+  }
+
+  ::selection {
+    background-color: rgb(59 130 246 / 0.25);
   }
 }
 
 .glass-card {
-  background: rgba(17, 24, 39, 0.7);
+  background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.dark .glass-card {
+  background: rgba(17, 24, 39, 0.7);
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .glow-effect {
+  box-shadow: 0 0 25px -5px rgba(59, 130, 246, 0.25);
+}
+
+.dark .glow-effect {
   box-shadow: 0 0 25px -5px rgba(59, 130, 246, 0.3);
 }
