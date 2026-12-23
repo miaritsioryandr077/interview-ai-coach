@@ -21,15 +21,18 @@ export const Brand: React.FC<BrandProps> = ({ onClick }) => (
   <Link
     to="/dashboard"
     onClick={onClick}
-    className="group flex min-w-0 items-center gap-2.5"
+    className="flex min-w-0 items-center"
   >
-    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-brand-600 to-brand-300 text-slate-950 shadow-lg shadow-brand-500/25 transition-transform group-hover:scale-105">
-      <Bot className="h-5 w-5" />
-    </span>
-    <span className="truncate text-lg font-extrabold tracking-tight text-app-text">
-      Interview<span className="text-brand-700 dark:text-brand-400">AI</span>{' '}
-      Coach
-    </span>
+    <img
+      src="/logoclair.png"
+      alt="InterviewAI Coach"
+      className="h-10 w-auto max-w-full object-contain dark:hidden"
+    />
+    <img
+      src="/logosombre.png"
+      alt="InterviewAI Coach"
+      className="hidden h-10 w-auto max-w-full object-contain dark:block"
+    />
   </Link>
 );
 
