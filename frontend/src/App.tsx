@@ -1,7 +1,8 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
-import { Navbar } from './components/Navbar';
+import { ThemeProvider } from './context/ThemeContext';
+import { AppShell } from './components/AppShell';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
@@ -17,11 +18,10 @@ import { SessionResults } from './pages/SessionResults';
 
 export const App: React.FC = () => {
   return (
-    <Router>
-      <AuthProvider>
-        <div className="min-h-screen bg-[#0b0f19] text-gray-100 flex flex-col">
-          <Navbar />
-          <main className="flex-grow">
+    <ThemeProvider>
+      <Router>
+        <AuthProvider>
+          <AppShell>
             <Routes>
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
               <Route path="/login" element={<Login />} />
@@ -98,11 +98,12 @@ export const App: React.FC = () => {
                   </ProtectedRoute>
                 }
               />
+              <Route path="*" element={<Navigate to="/dashboard" replace />} />
             </Routes>
-</main>
-        </div>
-      </AuthProvider>
-    </Router>
+          </AppShell>
+        </AuthProvider>
+      </Router>
+    </ThemeProvider>
   );
 };
 
