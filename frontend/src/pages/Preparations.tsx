@@ -194,7 +194,7 @@ export const Preparations: React.FC = () => {
         {/* Colonne gauche : formulaire de création */}
         <div className="glass-card p-6 rounded-2xl border border-app-border-subtle self-start">
           <h2 className="text-xl font-bold text-app-text flex items-center gap-2 mb-4">
-            <PlusCircle className="w-5 h-5 text-brand-600 dark:text-brand-400" />
+            <PlusCircle className="w-5 h-5 text-brand-700 dark:text-brand-400" />
             Créer une préparation
           </h2>
           <form onSubmit={handleCreateContext} className="space-y-4">
@@ -261,7 +261,7 @@ export const Preparations: React.FC = () => {
             <button
               type="submit"
               disabled={loading || !selectedCv || !selectedJob}
-              className="w-full py-3 bg-brand-600 hover:bg-brand-500 text-white font-semibold rounded-xl transition disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-brand-400"
+              className="w-full py-3 bg-brand-600 hover:bg-brand-500 text-slate-950 font-semibold rounded-xl transition disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-brand-400"
             >
               {loading ? 'Création en cours...' : 'Créer la préparation'}
             </button>
@@ -271,7 +271,7 @@ export const Preparations: React.FC = () => {
         {/* Colonne droite : liste des préparations */}
         <div className="space-y-4">
           <h2 className="text-xl font-bold text-app-text flex items-center gap-2 mb-4">
-            <BookOpen className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+            <BookOpen className="w-5 h-5 text-brand-700 dark:text-brand-400" />
             Mes préparations
           </h2>
           {contexts.length === 0 ? (
@@ -306,7 +306,7 @@ export const Preparations: React.FC = () => {
                   <button
                     onClick={() => handleGenerateQuestions(ctx.id)}
                     disabled={generating[ctx.id]}
-                    className="w-full py-2.5 bg-indigo-600/20 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600/30 font-semibold rounded-lg transition flex items-center justify-center gap-2 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                    className="w-full py-2.5 bg-brand-600/20 text-brand-700 dark:text-brand-400 hover:bg-brand-600/30 font-semibold rounded-lg transition flex items-center justify-center gap-2 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-brand-400"
                   >
                     {generating[ctx.id] ? (
                       <>
@@ -361,7 +361,7 @@ export const Preparations: React.FC = () => {
                           className="bg-app-surface p-3 rounded-lg border border-app-border"
                         >
                           <div className="flex gap-2 mb-2 text-xs font-semibold uppercase tracking-wider">
-                            <span className="bg-brand-500/20 text-brand-600 dark:text-brand-400 px-2 py-0.5 rounded">
+                            <span className="bg-brand-500/20 text-brand-700 dark:text-brand-400 px-2 py-0.5 rounded">
                               {q.category}
                             </span>
                             <span

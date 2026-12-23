@@ -1,11 +1,12 @@
 import React from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { LayoutGroup, MotionConfig, motion } from 'framer-motion';
 import {
   Bot,
   BookOpen,
   Clock,
   FileText,
-  Sparkles,
+  LayoutDashboard,
   TrendingUp,
   User as UserIcon,
   X,
@@ -22,18 +23,18 @@ export const Brand: React.FC<BrandProps> = ({ onClick }) => (
     onClick={onClick}
     className="group flex min-w-0 items-center gap-2.5"
   >
-    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 text-white shadow-lg shadow-brand-500/25 transition-transform group-hover:scale-105">
+    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-brand-600 to-brand-300 text-slate-950 shadow-lg shadow-brand-500/25 transition-transform group-hover:scale-105">
       <Bot className="h-5 w-5" />
     </span>
     <span className="truncate text-lg font-extrabold tracking-tight text-app-text">
-      Interview<span className="text-brand-600 dark:text-brand-400">AI</span>{' '}
+      Interview<span className="text-brand-700 dark:text-brand-400">AI</span>{' '}
       Coach
     </span>
   </Link>
 );
 
 const NAV_ITEMS = [
-  { to: '/dashboard', label: 'Tableau de bord', icon: Sparkles },
+  { to: '/dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
   { to: '/preparations', label: 'Préparations', icon: BookOpen },
   { to: '/documents', label: 'Documents', icon: FileText },
   { to: '/history', label: 'Historique', icon: Clock },
@@ -90,50 +91,59 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-5">
-          <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-app-subtle">
-            Espace de travail
-          </p>
-          {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === '/dashboard'}
-              onClick={onClose}
-              className={({ isActive }) =>
-                `group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all ${
-                  isActive
-                    ? 'bg-brand-500/10 font-semibold text-brand-700 dark:bg-brand-500/15 dark:text-brand-300'
-                    : 'font-medium text-app-muted hover:bg-app-hover hover:text-app-text'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <span
-                    aria-hidden="true"
-                    className={`absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-brand-600 transition-opacity dark:bg-brand-400 ${
-                      isActive ? 'opacity-100' : 'opacity-0'
-                    }`}
-                  />
-                  <Icon
-                    aria-hidden="true"
-                    className={`h-[18px] w-[18px] shrink-0 transition-colors ${
-                      isActive
-                        ? 'text-brand-700 dark:text-brand-300'
-                        : 'text-app-subtle group-hover:text-app-text-2'
-                    }`}
-                  />
-                  <span>{label}</span>
-                </>
-              )}
-            </NavLink>
-          ))}
-        </nav>
+        {/* reducedMotion="user" respecte le réglage système "réduire les animations" */}
+        <MotionConfig reducedMotion="user">
+          <LayoutGroup id="sidebar">
+            {/* layoutScroll : garde l'animation juste même si le menu est défilé */}
+            <motion.nav layoutScroll className="flex-1 space-y-1 overflow-y-auto px-3 py-5">
+              <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-app-subtle">
+                Espace de travail
+              </p>
+{NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+  <NavLink
+    key={to}
+    to={to}
+    end={to === '/dashboard'}
+    onClick={onClose}
+    className={({ isActive }) =>
+      `group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-brand-500 ${
+        isActive
+          ? 'font-semibold text-brand-700 dark:text-brand-300'
+          : 'font-medium text-app-muted hover:bg-app-hover hover:text-app-text'
+      }`
+    }
+  >
+    {({ isActive }) => (
+      <>
+        {isActive && (
+          <motion.span
+            layoutId="active-pill"
+            aria-hidden="true"
+            className="absolute inset-0 bg-brand-500/15 dark:bg-brand-500/20"
+            style={{ borderRadius: 12 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+          />
+        )}
+        <Icon
+          aria-hidden="true"
+          className={`relative z-10 h-[18px] w-[18px] shrink-0 transition-colors ${
+            isActive
+              ? 'text-brand-700 dark:text-brand-300'
+              : 'text-app-subtle group-hover:text-app-text-2'
+          }`}
+        />
+        <span className="relative z-10">{label}</span>
+      </>
+    )}
+  </NavLink>
+))}
+            </motion.nav>
+          </LayoutGroup>
+        </MotionConfig>
 
         <div className="shrink-0 border-t border-app-border p-4">
           <div className="flex items-center gap-3 rounded-xl bg-app-surface-2 p-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-600 to-indigo-500 text-xs font-semibold text-white">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-600 to-brand-300 text-xs font-semibold text-slate-950">
               {getInitials(displayName)}
             </span>
             <div className="min-w-0">

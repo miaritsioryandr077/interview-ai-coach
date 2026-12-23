@@ -141,7 +141,7 @@ export const Register: React.FC = () => {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full mt-2 py-3.5 px-4 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-semibold rounded-xl shadow-lg hover:shadow-brand-500/25 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50"
+            className="w-full mt-2 py-3.5 px-4 bg-gradient-to-r from-brand-600 to-brand-300 hover:from-brand-500 hover:to-brand-400 text-slate-950 font-semibold rounded-xl shadow-lg hover:shadow-brand-500/25 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50"
           >
             {submitting ? (
               <Loader2 className="w-5 h-5 animate-spin" />
@@ -156,7 +156,7 @@ export const Register: React.FC = () => {
 
         <p className="mt-8 text-center text-sm text-app-muted">
           Vous avez déjà un compte ?{' '}
-          <Link to="/login" className="font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 transition">
+          <Link to="/login" className="font-semibold text-brand-700 dark:text-brand-400 hover:text-brand-800 dark:hover:text-brand-300 transition">
             Connectez-vous
           </Link>
         </p>

@@ -10,7 +10,7 @@ interface DocumentListProps {
 
 export const DocumentList: React.FC<DocumentListProps> = ({ documents, onDelete, loading }) => {
   const getIcon = (type: DocumentType) => {
-    return type === DocumentType.CV ? <FileText className="w-5 h-5 text-brand-600 dark:text-brand-400" /> : <File className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />;
+    return type === DocumentType.CV ? <FileText className="w-5 h-5 text-brand-700 dark:text-brand-400" /> : <File className="w-5 h-5 text-brand-700 dark:text-brand-400" />;
   };
 
   const getTypeLabel = (type: DocumentType) => {

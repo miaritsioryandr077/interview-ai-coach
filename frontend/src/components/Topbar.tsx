@@ -104,7 +104,7 @@ export const Topbar: React.FC<TopbarProps> = ({ onOpenSidebar }) => {
             aria-expanded={menuOpen}
             className="flex items-center gap-2.5 rounded-xl border border-transparent p-1.5 text-left transition hover:border-app-border hover:bg-app-hover focus:outline-none focus:ring-2 focus:ring-brand-500/40"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-600 to-indigo-500 text-sm font-semibold text-white shadow-sm">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-600 to-brand-300 text-sm font-semibold text-slate-950 shadow-sm">
               {getInitials(displayName)}
             </span>
             <span className="hidden min-w-0 sm:block">
@@ -131,7 +131,7 @@ export const Topbar: React.FC<TopbarProps> = ({ onOpenSidebar }) => {
             >
               <div className="border-b border-app-border px-4 py-3">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-600 to-indigo-500 text-sm font-semibold text-white">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-600 to-brand-300 text-sm font-semibold text-slate-950">
                     {getInitials(displayName)}
                   </span>
                   <div className="min-w-0">

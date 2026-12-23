@@ -39,7 +39,7 @@ export const Documents: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <div className="flex items-center gap-3">
-        <FileText className="w-8 h-8 text-brand-600 dark:text-brand-400" />
+        <FileText className="w-8 h-8 text-brand-700 dark:text-brand-400" />
         <div>
           <h1 className="text-3xl font-extrabold text-app-text tracking-tight">Mes documents</h1>
           <p className="text-app-muted text-sm">Gérez vos CV et offres d'emploi</p>
@@ -80,7 +80,7 @@ export const Documents: React.FC = () => {
 
       <div className="space-y-4">
         <h2 className="text-xl font-bold text-app-text flex items-center gap-2 mt-8">
-          <Briefcase className="w-5 h-5 text-brand-600 dark:text-brand-400" />
+          <Briefcase className="w-5 h-5 text-brand-700 dark:text-brand-400" />
           Mes offres d'emploi
         </h2>
         <DocumentList

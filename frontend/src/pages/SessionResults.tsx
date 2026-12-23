@@ -69,7 +69,7 @@ export const SessionResults: React.FC = () => {
         </div>
         <button
           onClick={() => navigate("/history")}
-          className="mt-4 text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 text-sm"
+          className="mt-4 text-brand-700 dark:text-brand-400 hover:text-brand-800 dark:hover:text-brand-300 text-sm"
         >
           Retour à l'historique
         </button>
@@ -147,7 +147,7 @@ export const SessionResults: React.FC = () => {
             <button
               onClick={handleAnalyze}
               disabled={analyzing}
-              className="flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-sm font-medium transition disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-500 text-slate-950 rounded-lg text-sm font-medium transition disabled:opacity-50"
             >
               {analyzing ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
               Analyser cet entretien
@@ -175,7 +175,7 @@ export const SessionResults: React.FC = () => {
         {session.analysis && (
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <span className="text-2xl font-bold text-brand-600 dark:text-brand-400">
+              <span className="text-2xl font-bold text-brand-700 dark:text-brand-400">
                 {session.analysis.overall_score}/10
               </span>
               <span className="text-app-muted text-sm">Score global</span>
@@ -261,7 +261,7 @@ export const SessionResults: React.FC = () => {
           return (
             <div key={q.id} className="bg-app-surface border border-app-border rounded-xl p-5 space-y-3">
               <div className="flex items-start gap-2">
-                <span className="text-brand-600 dark:text-brand-400 font-semibold">{idx + 1}.</span>
+                <span className="text-brand-700 dark:text-brand-400 font-semibold">{idx + 1}.</span>
                 <p className="text-app-text">{q.text}</p>
               </div>
               <div className="bg-app-surface-2 border border-app-border rounded-lg p-3">

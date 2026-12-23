@@ -265,7 +265,7 @@ export const InterviewSession: React.FC = () => {
         <div className="flex items-center justify-center gap-3 pt-4">
           <button
             onClick={() => navigate("/dashboard")}
-            className="px-6 py-3 bg-brand-600 hover:bg-brand-500 text-white font-semibold rounded-xl transition"
+            className="px-6 py-3 bg-brand-600 hover:bg-brand-500 text-slate-950 font-semibold rounded-xl transition"
           >
             Retour au tableau de bord
           </button>
@@ -294,7 +294,7 @@ export const InterviewSession: React.FC = () => {
           {contextTitle}
         </h1>
         <div className="flex items-center justify-between text-sm">
-          <span className="font-semibold text-brand-600 dark:text-brand-400">
+          <span className="font-semibold text-brand-700 dark:text-brand-400">
             Question {currentIndex + 1} / {total}
           </span>
           <span className="text-app-subtle">
@@ -304,7 +304,7 @@ export const InterviewSession: React.FC = () => {
         </div>
         <div className="w-full h-2 bg-app-surface rounded-full overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-brand-600 to-indigo-500 transition-all"
+            className="h-full bg-gradient-to-r from-brand-600 to-brand-300 transition-all"
             style={{ width: `${(answeredCount / Math.max(total, 1)) * 100}%` }}
           />
         </div>
@@ -320,7 +320,7 @@ export const InterviewSession: React.FC = () => {
       {/* Question courante */}
       <div className="glass-card p-6 rounded-2xl border-app-border-subtle space-y-4">
         <div className="flex gap-2 text-xs font-semibold uppercase tracking-wider">
-          <span className="bg-brand-500/20 text-brand-600 dark:text-brand-400 px-2 py-0.5 rounded">
+          <span className="bg-brand-500/20 text-brand-700 dark:text-brand-400 px-2 py-0.5 rounded">
             {currentQuestion.category}
           </span>
           <span
@@ -382,7 +382,7 @@ export const InterviewSession: React.FC = () => {
                 <button
                   onClick={handleTranscribe}
                   disabled={audioBusy || saving}
-                  className="flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold rounded-lg transition disabled:opacity-50"
+                  className="flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-500 text-slate-950 text-sm font-semibold rounded-lg transition disabled:opacity-50"
                 >
                   {audioBusy ? (
                     <>
@@ -478,7 +478,7 @@ export const InterviewSession: React.FC = () => {
           <button
             onClick={handleValidate}
             disabled={saving || !answerText.trim()}
-            className="flex items-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-semibold rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-500 text-slate-950 font-semibold rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {saving ? (
               <>

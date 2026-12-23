@@ -48,7 +48,7 @@
   }
 
   ::selection {
-    background-color: rgb(59 130 246 / 0.25);
+    background-color: rgb(96 217 255 / 0.3);
   }
 }
 
@@ -66,9 +66,9 @@
 }
 
 .glow-effect {
-  box-shadow: 0 0 25px -5px rgba(59, 130, 246, 0.25);
+  box-shadow: 0 0 25px -5px rgba(96, 217, 255, 0.28);
 }
 
 .dark .glow-effect {
-  box-shadow: 0 0 25px -5px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 0 25px -5px rgba(96, 217, 255, 0.32);
 }

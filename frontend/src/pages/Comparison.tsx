@@ -100,7 +100,7 @@ export const Comparison: React.FC = () => {
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Link
             to="/history"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-sm font-medium transition"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-500 text-slate-950 rounded-lg text-sm font-medium transition"
           >
             <ArrowLeft className="w-4 h-4" /> Retour à l'historique
           </Link>
@@ -146,7 +146,7 @@ export const Comparison: React.FC = () => {
       <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold text-app-text flex items-center gap-2">
-            <GitCompare className="w-7 h-7 text-brand-600 dark:text-brand-500" />
+            <GitCompare className="w-7 h-7 text-brand-700 dark:text-brand-400" />
             Comparaison de sessions
           </h1>
           <p className="text-app-muted mt-1">

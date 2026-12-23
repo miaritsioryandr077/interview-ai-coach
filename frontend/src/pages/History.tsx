@@ -165,7 +165,7 @@ export const History: React.FC = () => {
       <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold text-app-text flex items-center gap-2">
-            <Clock className="w-7 h-7 text-brand-600 dark:text-brand-500" />
+            <Clock className="w-7 h-7 text-brand-700 dark:text-brand-400" />
             Historique des entretiens
           </h1>
           <p className="text-app-muted mt-1">
@@ -202,7 +202,7 @@ export const History: React.FC = () => {
       <section className="bg-app-surface border border-app-border rounded-xl p-4 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-app-text font-semibold flex items-center gap-2">
-            <Filter className="w-4 h-4 text-brand-600 dark:text-brand-400" /> Filtres
+            <Filter className="w-4 h-4 text-brand-700 dark:text-brand-400" /> Filtres
           </h2>
           <button
             onClick={resetFilters}
@@ -372,7 +372,7 @@ export const History: React.FC = () => {
             </button>
             <Link
               to="/preparations"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-sm font-medium transition"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-500 text-slate-950 rounded-lg text-sm font-medium transition"
             >
               <PlusCircle className="w-4 h-4" /> Voir les préparations
             </Link>
@@ -391,7 +391,7 @@ export const History: React.FC = () => {
                 navigate(`/history/compare?ids=${selectedIds.join(',')}`)
               }
               disabled={!canCompare}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-sm font-medium transition disabled:opacity-40 focus:outline-none focus:ring-2 focus:ring-brand-400"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-500 text-slate-950 rounded-lg text-sm font-medium transition disabled:opacity-40 focus:outline-none focus:ring-2 focus:ring-brand-400"
             >
               <GitCompare className="w-4 h-4" />
               Comparer ({selectedIds.length}/4)
@@ -415,7 +415,7 @@ export const History: React.FC = () => {
                     onChange={() => toggleSelected(session.id)}
                     disabled={selectionFull}
                     aria-label={`Sélectionner la session ${session.id}`}
-                    className="h-4 w-4 shrink-0 accent-brand-500 focus:ring-brand-400"
+                    className="h-4 w-4 shrink-0 accent-brand-600 focus:ring-brand-400"
                   />
 
                   <div className="flex-1 min-w-0 space-y-1">
@@ -433,7 +433,7 @@ export const History: React.FC = () => {
                         {statusLabel(session.status)}
                       </span>
                       {session.analyzed && (
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-600 dark:text-brand-400">
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-700 dark:text-brand-400">
                           Analysée
                         </span>
                       )}
@@ -464,7 +464,7 @@ export const History: React.FC = () => {
                         onClick={() =>
                           navigate(`/sessions/${session.id}/results`)
                         }
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-brand-400"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-600 hover:bg-brand-500 text-slate-950 rounded-lg text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-brand-400"
                       >
                         <Eye className="w-4 h-4" /> Résultats
                       </button>

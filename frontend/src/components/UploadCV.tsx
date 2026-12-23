@@ -79,7 +79,7 @@ export const UploadCV: React.FC<UploadCVProps> = ({
   return (
     <div className="glass-card rounded-2xl p-6 border border-app-border-subtle space-y-4">
       <h3 className="text-lg font-bold text-app-text flex items-center gap-2">
-        <Upload className="w-5 h-5 text-brand-600 dark:text-brand-400" />
+        <Upload className="w-5 h-5 text-brand-700 dark:text-brand-400" />
         {title}
       </h3>
       
@@ -101,7 +101,7 @@ export const UploadCV: React.FC<UploadCVProps> = ({
             </p>
             <label
               htmlFor={`upload-${uniqueId}`}
-              className="inline-block px-4 py-2 bg-brand-600/20 text-brand-600 dark:text-brand-400 rounded-lg font-semibold text-sm cursor-pointer hover:bg-brand-600/30 transition"
+              className="inline-block px-4 py-2 bg-brand-600/20 text-brand-700 dark:text-brand-400 rounded-lg font-semibold text-sm cursor-pointer hover:bg-brand-600/30 transition"
             >
               Parcourir...
             </label>
@@ -112,7 +112,7 @@ export const UploadCV: React.FC<UploadCVProps> = ({
         {file && !success && (
           <div className="flex items-center justify-between p-3 bg-app-surface-2 rounded-lg">
             <div className="flex items-center gap-3">
-              <File className="w-8 h-8 text-brand-600 dark:text-brand-400" />
+              <File className="w-8 h-8 text-brand-700 dark:text-brand-400" />
               <div className="text-left">
                 <p className="text-app-text text-sm font-medium truncate max-w-[200px]">
                   {file.name}
@@ -150,7 +150,7 @@ export const UploadCV: React.FC<UploadCVProps> = ({
         <button
           onClick={handleUpload}
           disabled={uploading}
-          className="w-full py-3 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-semibold rounded-xl transition flex items-center justify-center gap-2 disabled:opacity-50"
+          className="w-full py-3 bg-gradient-to-r from-brand-600 to-brand-300 hover:from-brand-500 hover:to-brand-400 text-slate-950 font-semibold rounded-xl transition flex items-center justify-center gap-2 disabled:opacity-50"
         >
           {uploading ? (
             <>

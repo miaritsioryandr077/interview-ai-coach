@@ -60,7 +60,7 @@ const StatCard: React.FC<{
 }> = ({ icon, label, value, hint }) => (
   <div className="bg-app-surface border border-app-border rounded-xl p-5">
     <div className="flex items-center gap-2 text-app-muted text-sm">
-      <span className="text-brand-600 dark:text-brand-400">{icon}</span>
+      <span className="text-brand-700 dark:text-brand-400">{icon}</span>
       {label}
     </div>
     <p className="text-2xl font-bold text-app-text mt-2">{value}</p>
@@ -81,7 +81,7 @@ const SessionRow: React.FC<{
         </p>
         <StatusBadge status={session.status} />
         {session.analyzed && (
-          <span className="text-xs px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-600 dark:text-brand-400">
+          <span className="text-xs px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-700 dark:text-brand-400">
             Analysée
           </span>
         )}
@@ -92,7 +92,7 @@ const SessionRow: React.FC<{
       </p>
     </div>
     <div className="flex items-center gap-3 shrink-0">
-      <span className="text-brand-600 dark:text-brand-400 font-semibold">
+      <span className="text-brand-700 dark:text-brand-400 font-semibold">
         {formatScore(session.overall_score)}
       </span>
       {session.status === 'in_progress' ? (
@@ -105,7 +105,7 @@ const SessionRow: React.FC<{
       ) : (
         <button
           onClick={() => onResults(session.id)}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-brand-400"
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-600 hover:bg-brand-500 text-slate-950 rounded-lg text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-brand-400"
         >
           <Eye className="w-4 h-4" /> Résultats
         </button>
@@ -197,7 +197,7 @@ export const Dashboard: React.FC = () => {
         <p className="text-app-muted">{error}</p>
         <button
           onClick={load}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-brand-400"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-500 text-slate-950 rounded-lg text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-brand-400"
         >
           <RefreshCw className="w-4 h-4" /> Réessayer
         </button>
@@ -233,7 +233,7 @@ export const Dashboard: React.FC = () => {
         </div>
         <Link
           to="/preparations"
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-brand-400"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-500 text-slate-950 rounded-lg text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-brand-400"
         >
           <Sparkles className="w-4 h-4" /> Nouvelle préparation
         </Link>
@@ -294,7 +294,7 @@ export const Dashboard: React.FC = () => {
             </Link>
             <Link
               to="/preparations"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-sm font-medium transition"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-500 text-slate-950 rounded-lg text-sm font-medium transition"
             >
               <ArrowRight className="w-4 h-4" /> Créer une préparation
             </Link>
@@ -323,12 +323,12 @@ export const Dashboard: React.FC = () => {
             <section className="space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="text-xl font-bold text-app-text flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-brand-600 dark:text-brand-400" /> Dernières
+                  <Clock className="w-5 h-5 text-brand-700 dark:text-brand-400" /> Dernières
                   sessions
                 </h2>
                 <Link
                   to="/history"
-                  className="text-sm text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300"
+                  className="text-sm text-brand-700 dark:text-brand-400 hover:text-brand-800 dark:hover:text-brand-300"
                 >
                   Tout l'historique
                 </Link>
@@ -354,14 +354,14 @@ export const Dashboard: React.FC = () => {
           <div className="min-w-0 space-y-6">
             <section className="space-y-3">
               <h2 className="text-xl font-bold text-app-text flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-indigo-600 dark:text-indigo-400" /> Préparations
+                <BookOpen className="w-5 h-5 text-brand-700 dark:text-brand-400" /> Préparations
               </h2>
               {preparations.length === 0 ? (
                 <div className="bg-app-surface-2 border border-app-border rounded-xl p-6 text-sm text-app-muted">
                   Aucune préparation.{' '}
                   <Link
                     to="/preparations"
-                    className="text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300"
+                    className="text-brand-700 dark:text-brand-400 hover:text-brand-800 dark:hover:text-brand-300"
                   >
                     Créer la première
                   </Link>
@@ -400,7 +400,7 @@ export const Dashboard: React.FC = () => {
                           {preparation.sessions_count} session(s)
                         </span>
                         {preparation.last_score != null && (
-                          <span className="px-2 py-0.5 rounded bg-brand-500/20 text-brand-600 dark:text-brand-400">
+                          <span className="px-2 py-0.5 rounded bg-brand-500/20 text-brand-700 dark:text-brand-400">
                             Dernier score {preparation.last_score}/10
                           </span>
                         )}
@@ -414,7 +414,7 @@ export const Dashboard: React.FC = () => {
                       {preparation.questions_count === 0 ? (
                         <Link
                           to="/preparations"
-                          className="inline-flex items-center gap-1.5 text-sm text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300"
+                          className="inline-flex items-center gap-1.5 text-sm text-brand-700 dark:text-brand-400 hover:text-brand-800 dark:hover:text-brand-300"
                         >
                           <Sparkles className="w-4 h-4" /> Générer les questions
                         </Link>
@@ -429,7 +429,7 @@ export const Dashboard: React.FC = () => {
                         <button
                           onClick={() => handleStart(preparation.id)}
                           disabled={starting[preparation.id]}
-                          className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-sm font-medium transition disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-brand-400"
+                          className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 bg-brand-600 hover:bg-brand-500 text-slate-950 rounded-lg text-sm font-medium transition disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-brand-400"
                         >
                           {starting[preparation.id] ? (
                             <Loader2 className="w-4 h-4 animate-spin" />
@@ -482,7 +482,7 @@ export const Dashboard: React.FC = () => {
                 )}
                 <Link
                   to="/progress"
-                  className="inline-flex items-center gap-1.5 text-sm text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 pt-1"
+                  className="inline-flex items-center gap-1.5 text-sm text-brand-700 dark:text-brand-400 hover:text-brand-800 dark:hover:text-brand-300 pt-1"
                 >
                   <BarChart3 className="w-4 h-4" /> Voir ma progression
                 </Link>

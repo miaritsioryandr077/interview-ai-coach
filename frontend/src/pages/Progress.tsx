@@ -47,7 +47,7 @@ export const Progress: React.FC = () => {
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-app-text flex items-center gap-2">
-          <TrendingUp className="w-7 h-7 text-brand-600 dark:text-brand-500" />
+          <TrendingUp className="w-7 h-7 text-brand-700 dark:text-brand-400" />
           Ma progression
         </h1>
         <p className="text-app-muted mt-1">
@@ -66,7 +66,7 @@ export const Progress: React.FC = () => {
         </div>
         <div className="bg-app-surface border border-app-border rounded-xl p-5">
           <p className="text-app-muted text-sm">Score moyen</p>
-          <p className="text-2xl font-bold text-brand-600 dark:text-brand-400">
+          <p className="text-2xl font-bold text-brand-700 dark:text-brand-400">
             {formatScore(data?.average_overall)}
           </p>
         </div>
@@ -83,7 +83,7 @@ export const Progress: React.FC = () => {
           </p>
           <Link
             to="/dashboard"
-            className="inline-block mt-4 px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-sm font-medium transition"
+            className="inline-block mt-4 px-4 py-2 bg-brand-600 hover:bg-brand-500 text-slate-950 rounded-lg text-sm font-medium transition"
           >
             Aller au tableau de bord
           </Link>
@@ -100,7 +100,7 @@ export const Progress: React.FC = () => {
                     <span className="text-app-muted text-sm w-24 capitalize">{c}</span>
                     <div className="flex-1 bg-app-surface-2 rounded-full h-2 overflow-hidden">
                       <div
-                        className="bg-brand-500 h-2 rounded-full"
+                        className="bg-brand-600 h-2 rounded-full"
                         style={{ width: v != null ? `${(v / 10) * 100}%` : "0%" }}
                       />
                     </div>
@@ -125,7 +125,7 @@ export const Progress: React.FC = () => {
                     <p className="text-app-text text-sm break-words">{e.preparation_title}</p>
                     <p className="text-app-subtle text-xs">{new Date(e.date).toLocaleString()}</p>
                   </div>
-                  <span className="text-brand-600 dark:text-brand-400 font-semibold shrink-0 ml-3">
+                  <span className="text-brand-700 dark:text-brand-400 font-semibold shrink-0 ml-3">
                     {formatScore(e.overall_score)}
                   </span>
                 </div>

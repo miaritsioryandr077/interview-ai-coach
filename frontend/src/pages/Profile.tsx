@@ -139,11 +139,11 @@ export const Profile: React.FC = () => {
           <div>
             <button
               onClick={() => navigate('/dashboard')}
-              className="inline-flex items-center gap-2 text-xs font-medium text-app-muted hover:text-brand-700 dark:hover:text-brand-400 transition mb-4"
+              className="inline-flex items-center gap-2 text-xs font-medium text-app-muted hover:text-brand-800 dark:hover:text-brand-400 transition mb-4"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> Retour au Dashboard
             </button>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/30 text-brand-600 dark:text-brand-400 text-xs font-semibold mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/30 text-brand-700 dark:text-brand-400 text-xs font-semibold mb-3">
               <UserIcon className="w-3.5 h-3.5" /> Mon Profil
             </div>
             <h1 className="text-3xl font-extrabold text-app-text tracking-tight">
@@ -155,7 +155,7 @@ export const Profile: React.FC = () => {
           </div>
 
           {/* Avatar initiales */}
-          <div className="flex-shrink-0 w-20 h-20 rounded-2xl bg-gradient-to-br from-brand-600 to-indigo-600 flex items-center justify-center text-3xl font-extrabold text-white shadow-lg shadow-brand-500/20">
+          <div className="flex-shrink-0 w-20 h-20 rounded-2xl bg-gradient-to-br from-brand-600 to-brand-300 flex items-center justify-center text-3xl font-extrabold text-slate-950 shadow-lg shadow-brand-500/20">
             {(user?.first_name?.[0] ?? user?.email?.[0] ?? '?').toUpperCase()}
           </div>
         </div>
@@ -184,7 +184,7 @@ export const Profile: React.FC = () => {
             <div className="space-y-3 text-sm">
               <div className="flex items-start gap-3">
                 <div className="p-2 bg-app-surface rounded-lg mt-0.5">
-                  <Mail className="w-4 h-4 text-brand-600 dark:text-brand-400" />
+                  <Mail className="w-4 h-4 text-brand-700 dark:text-brand-400" />
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs text-app-subtle mb-0.5">Adresse email</p>
@@ -193,7 +193,7 @@ export const Profile: React.FC = () => {
               </div>
               <div className="flex items-start gap-3">
                 <div className="p-2 bg-app-surface rounded-lg mt-0.5">
-                  <Calendar className="w-4 h-4 text-brand-600 dark:text-brand-400" />
+                  <Calendar className="w-4 h-4 text-brand-700 dark:text-brand-400" />
                 </div>
                 <div>
                   <p className="text-xs text-app-subtle mb-0.5">Membre depuis</p>
@@ -222,7 +222,7 @@ export const Profile: React.FC = () => {
                 { icon: <Globe className="w-3.5 h-3.5" />, label: 'Langue', value: labelFor(LANGUAGES, user?.preferred_language ?? '') },
               ].map(({ icon, label, value }) => (
                 <div key={label} className="flex items-center gap-2">
-                  <span className="text-brand-600 dark:text-brand-400">{icon}</span>
+                  <span className="text-brand-700 dark:text-brand-400">{icon}</span>
                   <span className="text-app-subtle">{label} :</span>
                   <span className="text-app-text font-medium">
                     {value && value !== '— Choisir un niveau —' && value !== '— Choisir un objectif —' && value !== '— Choisir une langue —'
@@ -241,7 +241,7 @@ export const Profile: React.FC = () => {
             {/* Form header */}
             <div className="px-6 py-4 border-b border-app-border-subtle flex items-center gap-3">
               <div className="p-2 bg-brand-500/10 rounded-lg">
-                <UserIcon className="w-5 h-5 text-brand-600 dark:text-brand-400" />
+                <UserIcon className="w-5 h-5 text-brand-700 dark:text-brand-400" />
               </div>
               <div>
                 <h2 className="text-base font-bold text-app-text">Modifier le profil</h2>
@@ -294,7 +294,7 @@ export const Profile: React.FC = () => {
                 </legend>
                 <div className="space-y-1.5">
                   <label htmlFor="education_level" className="block text-sm font-medium text-app-text-2">
-                    <BookOpen className="inline w-4 h-4 mr-1.5 text-brand-600 dark:text-brand-400" />
+                    <BookOpen className="inline w-4 h-4 mr-1.5 text-brand-700 dark:text-brand-400" />
                     Niveau d'études
                   </label>
                   <select
@@ -313,7 +313,7 @@ export const Profile: React.FC = () => {
                 </div>
                 <div className="space-y-1.5">
                   <label htmlFor="field" className="block text-sm font-medium text-app-text-2">
-                    <Briefcase className="inline w-4 h-4 mr-1.5 text-brand-600 dark:text-brand-400" />
+                    <Briefcase className="inline w-4 h-4 mr-1.5 text-brand-700 dark:text-brand-400" />
                     Domaine / Filière
                   </label>
                   <input
@@ -335,7 +335,7 @@ export const Profile: React.FC = () => {
                 </legend>
                 <div className="space-y-1.5">
                   <label htmlFor="objective" className="block text-sm font-medium text-app-text-2">
-                    <Target className="inline w-4 h-4 mr-1.5 text-brand-600 dark:text-brand-400" />
+                    <Target className="inline w-4 h-4 mr-1.5 text-brand-700 dark:text-brand-400" />
                     Objectif
                   </label>
                   <select
@@ -354,7 +354,7 @@ export const Profile: React.FC = () => {
                 </div>
                 <div className="space-y-1.5">
                   <label htmlFor="preferred_language" className="block text-sm font-medium text-app-text-2">
-                    <Globe className="inline w-4 h-4 mr-1.5 text-brand-600 dark:text-brand-400" />
+                    <Globe className="inline w-4 h-4 mr-1.5 text-brand-700 dark:text-brand-400" />
                     Langue préférée
                   </label>
                   <select
@@ -387,7 +387,7 @@ export const Profile: React.FC = () => {
                 id="save-profile-btn"
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 disabled:opacity-60 disabled:cursor-not-allowed shadow-md hover:shadow-brand-500/25 transition-all"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-slate-950 bg-gradient-to-r from-brand-600 to-brand-300 hover:from-brand-500 hover:to-brand-400 disabled:opacity-60 disabled:cursor-not-allowed shadow-md hover:shadow-brand-500/25 transition-all"
               >
                 {saving ? (
                   <>
