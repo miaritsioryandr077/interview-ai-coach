@@ -167,24 +167,24 @@ export const Preparations: React.FC = () => {
     <div className="max-w-7xl mx-auto px-4 py-10 space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-extrabold text-white">
+          <h1 className="text-3xl font-extrabold text-app-text">
             Préparations d'entretien
           </h1>
-          <p className="text-gray-400 mt-1">
+          <p className="text-app-muted mt-1">
             Associez un CV et une offre, générez les questions puis lancez la
             simulation.
           </p>
         </div>
         <Link
           to="/dashboard"
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm font-medium transition"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-app-hover-strong hover:bg-app-border-strong text-app-text rounded-lg text-sm font-medium transition"
         >
           <ArrowLeft className="w-4 h-4" /> Tableau de bord
         </Link>
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 text-red-400 text-sm bg-red-500/10 px-4 py-3 rounded-lg border border-red-500/20">
+        <div className="flex items-center gap-2 text-red-600 dark:text-red-400 text-sm bg-red-500/10 px-4 py-3 rounded-lg border border-red-500/20">
           <AlertCircle className="w-5 h-5 flex-shrink-0" />
           {error}
         </div>
@@ -192,16 +192,16 @@ export const Preparations: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Colonne gauche : formulaire de création */}
-        <div className="glass-card p-6 rounded-2xl border border-gray-800 self-start">
-          <h2 className="text-xl font-bold text-white flex items-center gap-2 mb-4">
-            <PlusCircle className="w-5 h-5 text-brand-400" />
+        <div className="glass-card p-6 rounded-2xl border border-app-border-subtle self-start">
+          <h2 className="text-xl font-bold text-app-text flex items-center gap-2 mb-4">
+            <PlusCircle className="w-5 h-5 text-brand-600 dark:text-brand-400" />
             Créer une préparation
           </h2>
           <form onSubmit={handleCreateContext} className="space-y-4">
             <div>
               <label
                 htmlFor="prep-cv"
-                className="block text-sm font-medium text-gray-400 mb-1"
+                className="block text-sm font-medium text-app-muted mb-1"
               >
                 Sélectionner votre CV
               </label>
@@ -209,7 +209,7 @@ export const Preparations: React.FC = () => {
                 id="prep-cv"
                 value={selectedCv}
                 onChange={(e) => setSelectedCv(e.target.value)}
-                className="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none"
+                className="w-full bg-app-input border border-app-border rounded-lg px-4 py-2 text-app-text focus:border-brand-500 outline-none"
                 required
               >
                 <option value="">-- Choisir un CV --</option>
@@ -223,7 +223,7 @@ export const Preparations: React.FC = () => {
             <div>
               <label
                 htmlFor="prep-job"
-                className="block text-sm font-medium text-gray-400 mb-1"
+                className="block text-sm font-medium text-app-muted mb-1"
               >
                 Sélectionner l'offre d'emploi
               </label>
@@ -231,7 +231,7 @@ export const Preparations: React.FC = () => {
                 id="prep-job"
                 value={selectedJob}
                 onChange={(e) => setSelectedJob(e.target.value)}
-                className="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none"
+                className="w-full bg-app-input border border-app-border rounded-lg px-4 py-2 text-app-text focus:border-brand-500 outline-none"
                 required
               >
                 <option value="">-- Choisir une offre --</option>
@@ -245,7 +245,7 @@ export const Preparations: React.FC = () => {
             <div>
               <label
                 htmlFor="prep-notes"
-                className="block text-sm font-medium text-gray-400 mb-1"
+                className="block text-sm font-medium text-app-muted mb-1"
               >
                 Notes (optionnel)
               </label>
@@ -253,7 +253,7 @@ export const Preparations: React.FC = () => {
                 id="prep-notes"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 py-2 text-white focus:border-brand-500 outline-none"
+                className="w-full bg-app-input border border-app-border rounded-lg px-4 py-2 text-app-text focus:border-brand-500 outline-none"
                 rows={3}
                 placeholder="Ex. : je veux insister sur mes compétences cloud..."
               />
@@ -270,27 +270,27 @@ export const Preparations: React.FC = () => {
 
         {/* Colonne droite : liste des préparations */}
         <div className="space-y-4">
-          <h2 className="text-xl font-bold text-white flex items-center gap-2 mb-4">
-            <BookOpen className="w-5 h-5 text-indigo-400" />
+          <h2 className="text-xl font-bold text-app-text flex items-center gap-2 mb-4">
+            <BookOpen className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
             Mes préparations
           </h2>
           {contexts.length === 0 ? (
-            <div className="text-gray-400 p-4 border border-gray-800 rounded-xl bg-gray-900/50">
+            <div className="text-app-muted p-4 border border-app-border-subtle rounded-xl bg-app-surface-2">
               Aucune préparation pour l'instant.
             </div>
           ) : (
             contexts.map((ctx) => (
               <div
                 key={ctx.id}
-                className="p-5 bg-gray-900/50 rounded-xl border border-gray-800 space-y-4"
+                className="p-5 bg-app-surface-2 rounded-xl border border-app-border-subtle space-y-4"
               >
-                <div className="text-sm text-gray-400 flex justify-between">
+                <div className="text-sm text-app-muted flex justify-between">
                   <span>
                     Créée le {new Date(ctx.created_at).toLocaleDateString()}
                   </span>
                   <span>ID : #{ctx.id}</span>
                 </div>
-                <div className="text-white bg-gray-800/50 p-3 rounded-lg text-sm">
+                <div className="text-app-text bg-app-surface-2 p-3 rounded-lg text-sm">
                   <p>
                     <strong>CV :</strong> {ctx.cv?.original_filename}
                   </p>
@@ -298,7 +298,7 @@ export const Preparations: React.FC = () => {
                     <strong>Offre :</strong> {ctx.job?.original_filename}
                   </p>
                   {ctx.notes && (
-                    <p className="italic text-gray-400 mt-2">"{ctx.notes}"</p>
+                    <p className="italic text-app-muted mt-2">"{ctx.notes}"</p>
                   )}
                 </div>
 
@@ -306,7 +306,7 @@ export const Preparations: React.FC = () => {
                   <button
                     onClick={() => handleGenerateQuestions(ctx.id)}
                     disabled={generating[ctx.id]}
-                    className="w-full py-2.5 bg-indigo-600/20 text-indigo-400 hover:bg-indigo-600/30 font-semibold rounded-lg transition flex items-center justify-center gap-2 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                    className="w-full py-2.5 bg-indigo-600/20 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600/30 font-semibold rounded-lg transition flex items-center justify-center gap-2 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-indigo-400"
                   >
                     {generating[ctx.id] ? (
                       <>
@@ -320,13 +320,13 @@ export const Preparations: React.FC = () => {
                     )}
                   </button>
                 ) : (
-                  <div className="mt-4 pt-4 border-t border-gray-800">
-                    <h3 className="text-lg font-bold text-white mb-3 flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-amber-400" />
+                  <div className="mt-4 pt-4 border-t border-app-border-subtle">
+                    <h3 className="text-lg font-bold text-app-text mb-3 flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                       Questions générées
                     </h3>
                     {progressMap[ctx.id] && (
-                      <div className="mb-3 text-xs text-gray-400">
+                      <div className="mb-3 text-xs text-app-muted">
                         {progressMap[ctx.id].total_completed} entretien(s)
                         terminé(s)
                         {progressMap[ctx.id].average_overall != null
@@ -358,25 +358,25 @@ export const Preparations: React.FC = () => {
                       {questionsMap[ctx.id].map((q, idx) => (
                         <div
                           key={q.id || idx}
-                          className="bg-gray-800/80 p-3 rounded-lg border border-gray-700"
+                          className="bg-app-surface p-3 rounded-lg border border-app-border"
                         >
                           <div className="flex gap-2 mb-2 text-xs font-semibold uppercase tracking-wider">
-                            <span className="bg-brand-500/20 text-brand-400 px-2 py-0.5 rounded">
+                            <span className="bg-brand-500/20 text-brand-600 dark:text-brand-400 px-2 py-0.5 rounded">
                               {q.category}
                             </span>
                             <span
                               className={`px-2 py-0.5 rounded ${
                                 q.difficulty === 'hard'
-                                  ? 'bg-red-500/20 text-red-400'
+                                  ? 'bg-red-500/20 text-red-600 dark:text-red-400'
                                   : q.difficulty === 'easy'
-                                    ? 'bg-emerald-500/20 text-emerald-400'
-                                    : 'bg-amber-500/20 text-amber-400'
+                                    ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
+                                    : 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
                               }`}
                             >
                               {q.difficulty}
                             </span>
                           </div>
-                          <p className="text-gray-200 text-sm">
+                          <p className="text-app-text text-sm">
                             {idx + 1}. {q.text}
                           </p>
                         </div>

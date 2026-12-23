@@ -44,8 +44,8 @@ const StatusBadge: React.FC<{ status: SessionSummary['status'] }> = ({
   <span
     className={`text-xs px-2 py-0.5 rounded-full ${
       status === 'in_progress'
-        ? 'bg-amber-500/20 text-amber-400'
-        : 'bg-emerald-500/20 text-emerald-400'
+        ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
+        : 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
     }`}
   >
     {status === 'in_progress' ? 'En cours' : 'Terminée'}
@@ -58,13 +58,13 @@ const StatCard: React.FC<{
   value: string;
   hint?: string;
 }> = ({ icon, label, value, hint }) => (
-  <div className="bg-gray-800/60 border border-gray-700 rounded-xl p-5">
-    <div className="flex items-center gap-2 text-gray-400 text-sm">
-      <span className="text-brand-400">{icon}</span>
+  <div className="bg-app-surface border border-app-border rounded-xl p-5">
+    <div className="flex items-center gap-2 text-app-muted text-sm">
+      <span className="text-brand-600 dark:text-brand-400">{icon}</span>
       {label}
     </div>
-    <p className="text-2xl font-bold text-white mt-2">{value}</p>
-    {hint && <p className="text-xs text-gray-500 mt-1">{hint}</p>}
+    <p className="text-2xl font-bold text-app-text mt-2">{value}</p>
+    {hint && <p className="text-xs text-app-subtle mt-1">{hint}</p>}
   </div>
 );
 
@@ -73,26 +73,26 @@ const SessionRow: React.FC<{
   onResume: (session: SessionSummary) => void;
   onResults: (sessionId: number) => void;
 }> = ({ session, onResume, onResults }) => (
-  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-gray-900/60 border border-gray-700 rounded-xl p-4">
+  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-app-surface-2 border border-app-border rounded-xl p-4">
     <div className="space-y-1 min-w-0">
       <div className="flex flex-wrap items-center gap-2">
-        <p className="text-white font-medium truncate">
+        <p className="text-app-text font-medium truncate">
           {session.preparation_title}
         </p>
         <StatusBadge status={session.status} />
         {session.analyzed && (
-          <span className="text-xs px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-400">
+          <span className="text-xs px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-600 dark:text-brand-400">
             Analysée
           </span>
         )}
       </div>
-      <p className="text-xs text-gray-400">
+      <p className="text-xs text-app-muted">
         {formatDate(session.started_at)} · {session.answered_count}/
         {session.total_questions} réponse(s)
       </p>
     </div>
     <div className="flex items-center gap-3 shrink-0">
-      <span className="text-brand-400 font-semibold">
+      <span className="text-brand-600 dark:text-brand-400 font-semibold">
         {formatScore(session.overall_score)}
       </span>
       {session.status === 'in_progress' ? (
@@ -116,23 +116,23 @@ const SessionRow: React.FC<{
 
 const DashboardSkeleton: React.FC = () => (
   <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-    <div className="h-9 w-72 bg-gray-800 rounded animate-pulse" />
+    <div className="h-9 w-72 bg-app-surface rounded animate-pulse" />
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
       {Array.from({ length: 4 }).map((_, index) => (
         <div
           key={index}
-          className="h-28 bg-gray-800/60 border border-gray-700 rounded-xl animate-pulse"
+          className="h-28 bg-app-surface border border-app-border rounded-xl animate-pulse"
         />
       ))}
     </div>
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div className="lg:col-span-2 space-y-4">
-        <div className="h-56 bg-gray-800/60 border border-gray-700 rounded-xl animate-pulse" />
-        <div className="h-56 bg-gray-800/60 border border-gray-700 rounded-xl animate-pulse" />
+        <div className="h-56 bg-app-surface border border-app-border rounded-xl animate-pulse" />
+        <div className="h-56 bg-app-surface border border-app-border rounded-xl animate-pulse" />
       </div>
       <div className="space-y-4">
-        <div className="h-56 bg-gray-800/60 border border-gray-700 rounded-xl animate-pulse" />
-        <div className="h-56 bg-gray-800/60 border border-gray-700 rounded-xl animate-pulse" />
+        <div className="h-56 bg-app-surface border border-app-border rounded-xl animate-pulse" />
+        <div className="h-56 bg-app-surface border border-app-border rounded-xl animate-pulse" />
       </div>
     </div>
   </div>
@@ -190,11 +190,11 @@ export const Dashboard: React.FC = () => {
   if (error && !data) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
-        <AlertCircle className="w-10 h-10 text-red-400 mx-auto" />
-        <h1 className="text-xl font-bold text-white">
+        <AlertCircle className="w-10 h-10 text-red-600 dark:text-red-400 mx-auto" />
+        <h1 className="text-xl font-bold text-app-text">
           Impossible de charger le tableau de bord
         </h1>
-        <p className="text-gray-400">{error}</p>
+        <p className="text-app-muted">{error}</p>
         <button
           onClick={load}
           className="inline-flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-brand-400"
@@ -224,10 +224,10 @@ export const Dashboard: React.FC = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-extrabold text-white">
+          <h1 className="text-3xl font-extrabold text-app-text">
             Tableau de bord
           </h1>
-          <p className="text-gray-400 mt-1">
+          <p className="text-app-muted mt-1">
             Vue d'ensemble de vos documents, préparations et entretiens.
           </p>
         </div>
@@ -242,7 +242,7 @@ export const Dashboard: React.FC = () => {
       {error && data && (
         <div
           role="alert"
-          className="flex items-center gap-2 text-red-400 text-sm bg-red-500/10 px-4 py-3 rounded-lg border border-red-500/20"
+          className="flex items-center gap-2 text-red-600 dark:text-red-400 text-sm bg-red-500/10 px-4 py-3 rounded-lg border border-red-500/20"
         >
           <AlertCircle className="w-5 h-5 flex-shrink-0" />
           {error}
@@ -276,19 +276,19 @@ export const Dashboard: React.FC = () => {
       </section>
 
       {isEmpty ? (
-        <section className="text-center py-16 bg-gray-800/40 border border-gray-700 rounded-xl">
-          <Sparkles className="w-10 h-10 text-gray-500 mx-auto mb-3" />
-          <p className="text-gray-300 font-medium">
+        <section className="text-center py-16 bg-app-surface-2 border border-app-border rounded-xl">
+          <Sparkles className="w-10 h-10 text-app-subtle mx-auto mb-3" />
+          <p className="text-app-text-2 font-medium">
             Votre tableau de bord est encore vide.
           </p>
-          <p className="text-gray-500 text-sm mt-1">
+          <p className="text-app-subtle text-sm mt-1">
             Importez un CV et une offre d'emploi, puis créez votre première
             préparation pour démarrer un entretien.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 mt-5">
             <Link
               to="/documents"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm font-medium transition"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-app-hover-strong hover:bg-app-border-strong text-app-text rounded-lg text-sm font-medium transition"
             >
               <FileText className="w-4 h-4" /> Importer des documents
             </Link>
@@ -302,11 +302,11 @@ export const Dashboard: React.FC = () => {
         </section>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-6">
+          <div className="lg:col-span-2 min-w-0 space-y-6">
             {in_progress_sessions.length > 0 && (
               <section className="space-y-3">
-                <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                  <Play className="w-5 h-5 text-emerald-400" /> Sessions à
+                <h2 className="text-xl font-bold text-app-text flex items-center gap-2">
+                  <Play className="w-5 h-5 text-emerald-600 dark:text-emerald-400" /> Sessions à
                   reprendre
                 </h2>
                 {in_progress_sessions.map((session) => (
@@ -322,19 +322,19 @@ export const Dashboard: React.FC = () => {
 
             <section className="space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-brand-400" /> Dernières
+                <h2 className="text-xl font-bold text-app-text flex items-center gap-2">
+                  <Clock className="w-5 h-5 text-brand-600 dark:text-brand-400" /> Dernières
                   sessions
                 </h2>
                 <Link
                   to="/history"
-                  className="text-sm text-brand-400 hover:text-brand-300"
+                  className="text-sm text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300"
                 >
                   Tout l'historique
                 </Link>
               </div>
               {recent_sessions.length === 0 ? (
-                <div className="bg-gray-800/40 border border-gray-700 rounded-xl p-6 text-sm text-gray-400">
+                <div className="bg-app-surface-2 border border-app-border rounded-xl p-6 text-sm text-app-muted">
                   Aucune session pour le moment. Choisissez une préparation
                   ci-contre pour commencer.
                 </div>
@@ -351,17 +351,17 @@ export const Dashboard: React.FC = () => {
             </section>
           </div>
 
-          <div className="space-y-6">
+          <div className="min-w-0 space-y-6">
             <section className="space-y-3">
-              <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-indigo-400" /> Préparations
+              <h2 className="text-xl font-bold text-app-text flex items-center gap-2">
+                <BookOpen className="w-5 h-5 text-indigo-600 dark:text-indigo-400" /> Préparations
               </h2>
               {preparations.length === 0 ? (
-                <div className="bg-gray-800/40 border border-gray-700 rounded-xl p-6 text-sm text-gray-400">
+                <div className="bg-app-surface-2 border border-app-border rounded-xl p-6 text-sm text-app-muted">
                   Aucune préparation.{' '}
                   <Link
                     to="/preparations"
-                    className="text-brand-400 hover:text-brand-300"
+                    className="text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300"
                   >
                     Créer la première
                   </Link>
@@ -375,32 +375,38 @@ export const Dashboard: React.FC = () => {
                   return (
                     <div
                       key={preparation.id}
-                      className="bg-gray-800/60 border border-gray-700 rounded-xl p-4 space-y-3"
+                      className="bg-app-surface border border-app-border rounded-xl p-4 space-y-3"
                     >
                       <div>
-                        <p className="text-white font-semibold">
+                        <p
+                          className="text-app-text font-semibold line-clamp-2"
+                          title={preparation.title}
+                        >
                           {preparation.title}
                         </p>
-                        <p className="text-xs text-gray-400 mt-0.5">
+                        <p
+                          className="text-xs text-app-muted mt-0.5 truncate"
+                          title={`${preparation.cv_filename ?? 'CV'} · ${preparation.job_filename ?? 'Offre'}`}
+                        >
                           {preparation.cv_filename ?? 'CV'} ·{' '}
                           {preparation.job_filename ?? 'Offre'}
                         </p>
                       </div>
                       <div className="flex flex-wrap gap-2 text-xs">
-                        <span className="px-2 py-0.5 rounded bg-gray-900/70 text-gray-300">
+                        <span className="px-2 py-0.5 rounded bg-app-surface-2 text-app-text-2">
                           {preparation.questions_count} question(s)
                         </span>
-                        <span className="px-2 py-0.5 rounded bg-gray-900/70 text-gray-300">
+                        <span className="px-2 py-0.5 rounded bg-app-surface-2 text-app-text-2">
                           {preparation.sessions_count} session(s)
                         </span>
                         {preparation.last_score != null && (
-                          <span className="px-2 py-0.5 rounded bg-brand-500/20 text-brand-400">
+                          <span className="px-2 py-0.5 rounded bg-brand-500/20 text-brand-600 dark:text-brand-400">
                             Dernier score {preparation.last_score}/10
                           </span>
                         )}
                       </div>
                       {preparation.last_session_at && (
-                        <p className="text-xs text-gray-500">
+                        <p className="text-xs text-app-subtle">
                           Dernière session :{' '}
                           {formatDate(preparation.last_session_at)}
                         </p>
@@ -408,7 +414,7 @@ export const Dashboard: React.FC = () => {
                       {preparation.questions_count === 0 ? (
                         <Link
                           to="/preparations"
-                          className="inline-flex items-center gap-1.5 text-sm text-brand-400 hover:text-brand-300"
+                          className="inline-flex items-center gap-1.5 text-sm text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300"
                         >
                           <Sparkles className="w-4 h-4" /> Générer les questions
                         </Link>
@@ -440,13 +446,13 @@ export const Dashboard: React.FC = () => {
             </section>
 
             <section className="space-y-3">
-              <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                <Target className="w-5 h-5 text-amber-400" /> Critères à
+              <h2 className="text-xl font-bold text-app-text flex items-center gap-2">
+                <Target className="w-5 h-5 text-amber-600 dark:text-amber-400" /> Critères à
                 améliorer
               </h2>
-              <div className="bg-gray-800/60 border border-gray-700 rounded-xl p-4 space-y-3">
+              <div className="bg-app-surface border border-app-border rounded-xl p-4 space-y-3">
                 {weakest_criteria.length === 0 ? (
-                  <p className="text-sm text-gray-400">
+                  <p className="text-sm text-app-muted">
                     Aucune analyse disponible pour le moment. Terminez un
                     entretien et lancez l'analyse pour identifier vos axes de
                     progression.
@@ -455,15 +461,15 @@ export const Dashboard: React.FC = () => {
                   weakest_criteria.map((criterion) => (
                     <div key={criterion.criterion}>
                       <div className="flex items-center justify-between text-sm">
-                        <span className="text-gray-300">
+                        <span className="text-app-text-2">
                           {CRITERIA_LABELS[criterion.criterion] ??
                             criterion.criterion}
                         </span>
-                        <span className="text-amber-400 font-medium">
+                        <span className="text-amber-600 dark:text-amber-400 font-medium">
                           {criterion.average_score}/10
                         </span>
                       </div>
-                      <div className="mt-1 h-2 bg-gray-900/70 rounded-full overflow-hidden">
+                      <div className="mt-1 h-2 bg-app-surface-2 rounded-full overflow-hidden">
                         <div
                           className="h-2 bg-amber-500 rounded-full"
                           style={{
@@ -476,7 +482,7 @@ export const Dashboard: React.FC = () => {
                 )}
                 <Link
                   to="/progress"
-                  className="inline-flex items-center gap-1.5 text-sm text-brand-400 hover:text-brand-300 pt-1"
+                  className="inline-flex items-center gap-1.5 text-sm text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 pt-1"
                 >
                   <BarChart3 className="w-4 h-4" /> Voir ma progression
                 </Link>

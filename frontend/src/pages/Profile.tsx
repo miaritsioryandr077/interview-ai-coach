@@ -133,23 +133,23 @@ export const Profile: React.FC = () => {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
 
       {/* ── Page Header ── */}
-      <div className="glass-card rounded-3xl p-8 border border-gray-800 relative overflow-hidden glow-effect">
+      <div className="glass-card rounded-3xl p-8 border border-app-border-subtle relative overflow-hidden glow-effect">
         <div className="absolute -right-10 -bottom-10 w-64 h-64 bg-brand-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <button
               onClick={() => navigate('/dashboard')}
-              className="inline-flex items-center gap-2 text-xs font-medium text-gray-400 hover:text-brand-400 transition mb-4"
+              className="inline-flex items-center gap-2 text-xs font-medium text-app-muted hover:text-brand-700 dark:hover:text-brand-400 transition mb-4"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> Retour au Dashboard
             </button>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/30 text-brand-400 text-xs font-semibold mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/30 text-brand-600 dark:text-brand-400 text-xs font-semibold mb-3">
               <UserIcon className="w-3.5 h-3.5" /> Mon Profil
             </div>
-            <h1 className="text-3xl font-extrabold text-white tracking-tight">
+            <h1 className="text-3xl font-extrabold text-app-text tracking-tight">
               {user?.full_name || user?.email || 'Profil Utilisateur'}
             </h1>
-            <p className="text-gray-400 mt-1 text-sm">
+            <p className="text-app-muted mt-1 text-sm">
               Gérez vos informations personnelles et vos préférences d'entretien.
             </p>
           </div>
@@ -163,13 +163,13 @@ export const Profile: React.FC = () => {
 
       {/* ── Feedback alerts ── */}
       {successMsg && (
-        <div className="flex items-center gap-3 px-5 py-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm font-medium animate-fade-in">
+        <div className="flex items-center gap-3 px-5 py-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-sm font-medium animate-fade-in">
           <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
           {successMsg}
         </div>
       )}
       {errorMsg && (
-        <div className="flex items-center gap-3 px-5 py-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm font-medium">
+        <div className="flex items-center gap-3 px-5 py-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-sm font-medium">
           <AlertCircle className="w-5 h-5 flex-shrink-0" />
           {errorMsg}
         </div>
@@ -179,25 +179,25 @@ export const Profile: React.FC = () => {
 
         {/* ── Left: Readonly account info ── */}
         <div className="space-y-4">
-          <div className="glass-card rounded-2xl p-6 border border-gray-800 space-y-4">
-            <h3 className="text-sm font-bold text-gray-300 uppercase tracking-widest">Compte</h3>
+          <div className="glass-card rounded-2xl p-6 border border-app-border-subtle space-y-4">
+            <h3 className="text-sm font-bold text-app-text-2 uppercase tracking-widest">Compte</h3>
             <div className="space-y-3 text-sm">
               <div className="flex items-start gap-3">
-                <div className="p-2 bg-gray-800 rounded-lg mt-0.5">
-                  <Mail className="w-4 h-4 text-brand-400" />
+                <div className="p-2 bg-app-surface rounded-lg mt-0.5">
+                  <Mail className="w-4 h-4 text-brand-600 dark:text-brand-400" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs text-gray-500 mb-0.5">Adresse email</p>
-                  <p className="text-white font-medium truncate">{user?.email}</p>
+                  <p className="text-xs text-app-subtle mb-0.5">Adresse email</p>
+                  <p className="text-app-text font-medium truncate">{user?.email}</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <div className="p-2 bg-gray-800 rounded-lg mt-0.5">
-                  <Calendar className="w-4 h-4 text-brand-400" />
+                <div className="p-2 bg-app-surface rounded-lg mt-0.5">
+                  <Calendar className="w-4 h-4 text-brand-600 dark:text-brand-400" />
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 mb-0.5">Membre depuis</p>
-                  <p className="text-white font-medium">
+                  <p className="text-xs text-app-subtle mb-0.5">Membre depuis</p>
+                  <p className="text-app-text font-medium">
                     {user?.created_at
                       ? new Date(user.created_at).toLocaleDateString('fr-FR', {
                           day: 'numeric',
@@ -212,8 +212,8 @@ export const Profile: React.FC = () => {
           </div>
 
           {/* Résumé profil actuel */}
-          <div className="glass-card rounded-2xl p-6 border border-gray-800 space-y-3">
-            <h3 className="text-sm font-bold text-gray-300 uppercase tracking-widest">Résumé</h3>
+          <div className="glass-card rounded-2xl p-6 border border-app-border-subtle space-y-3">
+            <h3 className="text-sm font-bold text-app-text-2 uppercase tracking-widest">Résumé</h3>
             <div className="space-y-2 text-sm">
               {[
                 { icon: <BookOpen className="w-3.5 h-3.5" />, label: 'Niveau', value: labelFor(EDUCATION_LEVELS, user?.education_level ?? '') },
@@ -222,12 +222,12 @@ export const Profile: React.FC = () => {
                 { icon: <Globe className="w-3.5 h-3.5" />, label: 'Langue', value: labelFor(LANGUAGES, user?.preferred_language ?? '') },
               ].map(({ icon, label, value }) => (
                 <div key={label} className="flex items-center gap-2">
-                  <span className="text-brand-400">{icon}</span>
-                  <span className="text-gray-500">{label} :</span>
-                  <span className="text-gray-200 font-medium">
+                  <span className="text-brand-600 dark:text-brand-400">{icon}</span>
+                  <span className="text-app-subtle">{label} :</span>
+                  <span className="text-app-text font-medium">
                     {value && value !== '— Choisir un niveau —' && value !== '— Choisir un objectif —' && value !== '— Choisir une langue —'
                       ? value
-                      : <span className="text-gray-600 italic">Non renseigné</span>}
+                      : <span className="text-app-subtle italic">Non renseigné</span>}
                   </span>
                 </div>
               ))}
@@ -237,27 +237,27 @@ export const Profile: React.FC = () => {
 
         {/* ── Right: Edit form ── */}
         <div className="lg:col-span-2">
-          <form onSubmit={handleSubmit} className="glass-card rounded-2xl border border-gray-800 overflow-hidden">
+          <form onSubmit={handleSubmit} className="glass-card rounded-2xl border border-app-border-subtle overflow-hidden">
             {/* Form header */}
-            <div className="px-6 py-4 border-b border-gray-800 flex items-center gap-3">
+            <div className="px-6 py-4 border-b border-app-border-subtle flex items-center gap-3">
               <div className="p-2 bg-brand-500/10 rounded-lg">
-                <UserIcon className="w-5 h-5 text-brand-400" />
+                <UserIcon className="w-5 h-5 text-brand-600 dark:text-brand-400" />
               </div>
               <div>
-                <h2 className="text-base font-bold text-white">Modifier le profil</h2>
-                <p className="text-xs text-gray-500">Tous les champs sont optionnels</p>
+                <h2 className="text-base font-bold text-app-text">Modifier le profil</h2>
+                <p className="text-xs text-app-subtle">Tous les champs sont optionnels</p>
               </div>
             </div>
 
             <div className="p-6 space-y-6">
               {/* Identité */}
               <fieldset className="space-y-4">
-                <legend className="text-xs font-bold text-gray-400 uppercase tracking-widest">
+                <legend className="text-xs font-bold text-app-muted uppercase tracking-widest">
                   Identité
                 </legend>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label htmlFor="first_name" className="block text-sm font-medium text-gray-300">
+                    <label htmlFor="first_name" className="block text-sm font-medium text-app-text-2">
                       Prénom
                     </label>
                     <input
@@ -267,11 +267,11 @@ export const Profile: React.FC = () => {
                       value={form.first_name}
                       onChange={handleChange}
                       placeholder="ex : Marie"
-                      className="w-full px-4 py-2.5 rounded-xl bg-gray-900/60 border border-gray-700 text-white placeholder-gray-600 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition"
+                      className="w-full px-4 py-2.5 rounded-xl bg-app-surface-2 border border-app-border text-app-text placeholder-app-subtle text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label htmlFor="last_name" className="block text-sm font-medium text-gray-300">
+                    <label htmlFor="last_name" className="block text-sm font-medium text-app-text-2">
                       Nom
                     </label>
                     <input
@@ -281,7 +281,7 @@ export const Profile: React.FC = () => {
                       value={form.last_name}
                       onChange={handleChange}
                       placeholder="ex : Dupont"
-                      className="w-full px-4 py-2.5 rounded-xl bg-gray-900/60 border border-gray-700 text-white placeholder-gray-600 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition"
+                      className="w-full px-4 py-2.5 rounded-xl bg-app-surface-2 border border-app-border text-app-text placeholder-app-subtle text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition"
                     />
                   </div>
                 </div>
@@ -289,12 +289,12 @@ export const Profile: React.FC = () => {
 
               {/* Parcours */}
               <fieldset className="space-y-4">
-                <legend className="text-xs font-bold text-gray-400 uppercase tracking-widest">
+                <legend className="text-xs font-bold text-app-muted uppercase tracking-widest">
                   Parcours
                 </legend>
                 <div className="space-y-1.5">
-                  <label htmlFor="education_level" className="block text-sm font-medium text-gray-300">
-                    <BookOpen className="inline w-4 h-4 mr-1.5 text-brand-400" />
+                  <label htmlFor="education_level" className="block text-sm font-medium text-app-text-2">
+                    <BookOpen className="inline w-4 h-4 mr-1.5 text-brand-600 dark:text-brand-400" />
                     Niveau d'études
                   </label>
                   <select
@@ -302,18 +302,18 @@ export const Profile: React.FC = () => {
                     name="education_level"
                     value={form.education_level}
                     onChange={handleChange}
-                    className="w-full px-4 py-2.5 rounded-xl bg-gray-900/60 border border-gray-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition appearance-none cursor-pointer"
+                    className="w-full px-4 py-2.5 rounded-xl bg-app-surface-2 border border-app-border text-app-text text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition appearance-none cursor-pointer"
                   >
                     {EDUCATION_LEVELS.map((opt) => (
-                      <option key={opt.value} value={opt.value} className="bg-gray-900">
+                      <option key={opt.value} value={opt.value} className="bg-app-input">
                         {opt.label}
                       </option>
                     ))}
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <label htmlFor="field" className="block text-sm font-medium text-gray-300">
-                    <Briefcase className="inline w-4 h-4 mr-1.5 text-brand-400" />
+                  <label htmlFor="field" className="block text-sm font-medium text-app-text-2">
+                    <Briefcase className="inline w-4 h-4 mr-1.5 text-brand-600 dark:text-brand-400" />
                     Domaine / Filière
                   </label>
                   <input
@@ -323,19 +323,19 @@ export const Profile: React.FC = () => {
                     value={form.field}
                     onChange={handleChange}
                     placeholder="ex : Informatique, Finance, Droit…"
-                    className="w-full px-4 py-2.5 rounded-xl bg-gray-900/60 border border-gray-700 text-white placeholder-gray-600 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition"
+                    className="w-full px-4 py-2.5 rounded-xl bg-app-surface-2 border border-app-border text-app-text placeholder-app-subtle text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition"
                   />
                 </div>
               </fieldset>
 
               {/* Préférences */}
               <fieldset className="space-y-4">
-                <legend className="text-xs font-bold text-gray-400 uppercase tracking-widest">
+                <legend className="text-xs font-bold text-app-muted uppercase tracking-widest">
                   Préférences d'entretien
                 </legend>
                 <div className="space-y-1.5">
-                  <label htmlFor="objective" className="block text-sm font-medium text-gray-300">
-                    <Target className="inline w-4 h-4 mr-1.5 text-brand-400" />
+                  <label htmlFor="objective" className="block text-sm font-medium text-app-text-2">
+                    <Target className="inline w-4 h-4 mr-1.5 text-brand-600 dark:text-brand-400" />
                     Objectif
                   </label>
                   <select
@@ -343,18 +343,18 @@ export const Profile: React.FC = () => {
                     name="objective"
                     value={form.objective}
                     onChange={handleChange}
-                    className="w-full px-4 py-2.5 rounded-xl bg-gray-900/60 border border-gray-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition appearance-none cursor-pointer"
+                    className="w-full px-4 py-2.5 rounded-xl bg-app-surface-2 border border-app-border text-app-text text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition appearance-none cursor-pointer"
                   >
                     {OBJECTIVES.map((opt) => (
-                      <option key={opt.value} value={opt.value} className="bg-gray-900">
+                      <option key={opt.value} value={opt.value} className="bg-app-input">
                         {opt.label}
                       </option>
                     ))}
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <label htmlFor="preferred_language" className="block text-sm font-medium text-gray-300">
-                    <Globe className="inline w-4 h-4 mr-1.5 text-brand-400" />
+                  <label htmlFor="preferred_language" className="block text-sm font-medium text-app-text-2">
+                    <Globe className="inline w-4 h-4 mr-1.5 text-brand-600 dark:text-brand-400" />
                     Langue préférée
                   </label>
                   <select
@@ -362,10 +362,10 @@ export const Profile: React.FC = () => {
                     name="preferred_language"
                     value={form.preferred_language}
                     onChange={handleChange}
-                    className="w-full px-4 py-2.5 rounded-xl bg-gray-900/60 border border-gray-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition appearance-none cursor-pointer"
+                    className="w-full px-4 py-2.5 rounded-xl bg-app-surface-2 border border-app-border text-app-text text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition appearance-none cursor-pointer"
                   >
                     {LANGUAGES.map((opt) => (
-                      <option key={opt.value} value={opt.value} className="bg-gray-900">
+                      <option key={opt.value} value={opt.value} className="bg-app-input">
                         {opt.label}
                       </option>
                     ))}
@@ -375,11 +375,11 @@ export const Profile: React.FC = () => {
             </div>
 
             {/* Form footer / submit */}
-            <div className="px-6 py-4 border-t border-gray-800 flex items-center justify-end gap-3">
+            <div className="px-6 py-4 border-t border-app-border-subtle flex items-center justify-end gap-3">
               <button
                 type="button"
                 onClick={() => navigate('/dashboard')}
-                className="px-5 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:text-gray-200 hover:bg-gray-800 transition"
+                className="px-5 py-2.5 rounded-xl text-sm font-medium text-app-muted hover:text-app-text hover:bg-app-hover transition"
               >
                 Annuler
               </button>

@@ -82,7 +82,7 @@ export const Comparison: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto px-4 py-16 flex items-center justify-center gap-3 text-gray-400">
+      <div className="max-w-5xl mx-auto px-4 py-16 flex items-center justify-center gap-3 text-app-muted">
         <Loader2 className="w-6 h-6 animate-spin" />
         Chargement de la comparaison...
       </div>
@@ -92,11 +92,11 @@ export const Comparison: React.FC = () => {
   if (error) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
-        <AlertCircle className="w-10 h-10 text-red-400 mx-auto" />
-        <h1 className="text-xl font-bold text-white">
+        <AlertCircle className="w-10 h-10 text-red-600 dark:text-red-400 mx-auto" />
+        <h1 className="text-xl font-bold text-app-text">
           Comparaison impossible
         </h1>
-        <p className="text-gray-400">{error}</p>
+        <p className="text-app-muted">{error}</p>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Link
             to="/history"
@@ -119,7 +119,7 @@ export const Comparison: React.FC = () => {
                   )
                   .finally(() => setLoading(false));
               }}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm font-medium transition"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-app-hover-strong hover:bg-app-border-strong text-app-text rounded-lg text-sm font-medium transition"
             >
               <RefreshCw className="w-4 h-4" /> Réessayer
             </button>
@@ -131,7 +131,7 @@ export const Comparison: React.FC = () => {
 
   if (!data || data.items.length === 0) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-16 text-center text-gray-400">
+      <div className="max-w-3xl mx-auto px-4 py-16 text-center text-app-muted">
         Aucune session à comparer.
       </div>
     );
@@ -145,33 +145,33 @@ export const Comparison: React.FC = () => {
     <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
       <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold text-white flex items-center gap-2">
-            <GitCompare className="w-7 h-7 text-brand-500" />
+          <h1 className="text-3xl font-bold text-app-text flex items-center gap-2">
+            <GitCompare className="w-7 h-7 text-brand-600 dark:text-brand-500" />
             Comparaison de sessions
           </h1>
-          <p className="text-gray-400 mt-1">
+          <p className="text-app-muted mt-1">
             {items.length} session(s) · les meilleures valeurs sont mises en
             évidence.
           </p>
         </div>
         <Link
           to="/history"
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm font-medium transition"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-app-hover-strong hover:bg-app-border-strong text-app-text rounded-lg text-sm font-medium transition"
         >
           <ArrowLeft className="w-4 h-4" /> Retour à l'historique
         </Link>
       </header>
 
-      <div className="overflow-x-auto bg-gray-800/60 border border-gray-700 rounded-xl">
+      <div className="overflow-x-auto bg-app-surface border border-app-border rounded-xl">
         <table className="w-full text-sm">
           <caption className="sr-only">
             Comparaison des scores globaux et par critère
           </caption>
           <thead>
-            <tr className="border-b border-gray-700">
+            <tr className="border-b border-app-border">
               <th
                 scope="col"
-                className="text-left text-gray-400 font-medium px-4 py-3 min-w-32"
+                className="text-left text-app-muted font-medium px-4 py-3 min-w-32"
               >
                 Critère
               </th>
@@ -179,12 +179,12 @@ export const Comparison: React.FC = () => {
                 <th
                   key={item.session_id}
                   scope="col"
-                  className="text-left text-gray-300 font-medium px-4 py-3 min-w-48"
+                  className="text-left text-app-text-2 font-medium px-4 py-3 min-w-48"
                 >
-                  <span className="block text-white">
+                  <span className="block text-app-text">
                     {item.preparation_title}
                   </span>
-                  <span className="block text-xs text-gray-500 mt-0.5">
+                  <span className="block text-xs text-app-subtle mt-0.5">
                     {formatDate(item.started_at)}
                   </span>
                 </th>
@@ -192,8 +192,8 @@ export const Comparison: React.FC = () => {
             </tr>
           </thead>
           <tbody>
-            <tr className="border-b border-gray-700/60">
-              <th scope="row" className="text-left text-gray-300 px-4 py-3">
+            <tr className="border-b border-app-border">
+              <th scope="row" className="text-left text-app-text-2 px-4 py-3">
                 Score global
               </th>
               {items.map((item) => {
@@ -205,14 +205,14 @@ export const Comparison: React.FC = () => {
                       <span
                         className={
                           isBest
-                            ? 'text-emerald-400 font-bold'
-                            : 'text-white font-semibold'
+                            ? 'text-emerald-600 dark:text-emerald-400 font-bold'
+                            : 'text-app-text font-semibold'
                         }
                       >
                         {value}/10
                       </span>
                     ) : (
-                      <span className="text-gray-500">Non analysée</span>
+                      <span className="text-app-subtle">Non analysée</span>
                     )}
                   </td>
                 );
@@ -226,8 +226,8 @@ export const Comparison: React.FC = () => {
               );
               const best = bestValue(values);
               return (
-                <tr key={criterion} className="border-b border-gray-700/60 last:border-0">
-                  <th scope="row" className="text-left text-gray-300 px-4 py-3">
+                <tr key={criterion} className="border-b border-app-border last:border-0">
+                  <th scope="row" className="text-left text-app-text-2 px-4 py-3">
                     {CRITERIA_LABELS[criterion]}
                   </th>
                   {items.map((item, index) => {
@@ -239,14 +239,14 @@ export const Comparison: React.FC = () => {
                           <span
                             className={
                               isBest
-                                ? 'text-emerald-400 font-bold'
-                                : 'text-white'
+                                ? 'text-emerald-600 dark:text-emerald-400 font-bold'
+                                : 'text-app-text'
                             }
                           >
                             {value}/10
                           </span>
                         ) : (
-                          <span className="text-gray-500">—</span>
+                          <span className="text-app-subtle">—</span>
                         )}
                       </td>
                     );
@@ -256,7 +256,7 @@ export const Comparison: React.FC = () => {
             })}
 
             <tr>
-              <th scope="row" className="text-left text-gray-300 px-4 py-3">
+              <th scope="row" className="text-left text-app-text-2 px-4 py-3">
                 Statut
               </th>
               {items.map((item) => (
@@ -264,8 +264,8 @@ export const Comparison: React.FC = () => {
                   <span
                     className={`text-xs px-2 py-0.5 rounded-full ${
                       item.status === 'in_progress'
-                        ? 'bg-amber-500/20 text-amber-400'
-                        : 'bg-emerald-500/20 text-emerald-400'
+                        ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
+                        : 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
                     }`}
                   >
                     {item.status === 'in_progress' ? 'En cours' : 'Terminée'}
@@ -278,7 +278,7 @@ export const Comparison: React.FC = () => {
       </div>
 
       {items.some((item) => item.analysis == null) && (
-        <p className="text-sm text-gray-400">
+        <p className="text-sm text-app-muted">
           Les sessions sans analyse sont incluses avec la mention « Non
           analysée ». Lancez l'analyse depuis les résultats d'une session pour
           la comparer sur les critères.

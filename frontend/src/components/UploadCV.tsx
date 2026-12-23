@@ -77,13 +77,13 @@ export const UploadCV: React.FC<UploadCVProps> = ({
   };
 
   return (
-    <div className="glass-card rounded-2xl p-6 border border-gray-800 space-y-4">
-      <h3 className="text-lg font-bold text-white flex items-center gap-2">
-        <Upload className="w-5 h-5 text-brand-400" />
+    <div className="glass-card rounded-2xl p-6 border border-app-border-subtle space-y-4">
+      <h3 className="text-lg font-bold text-app-text flex items-center gap-2">
+        <Upload className="w-5 h-5 text-brand-600 dark:text-brand-400" />
         {title}
       </h3>
       
-      <div className="border-2 border-dashed border-gray-700 rounded-xl p-8 text-center hover:border-brand-500/50 transition-colors">
+      <div className="border-2 border-dashed border-app-border rounded-xl p-8 text-center hover:border-brand-500/50 transition-colors">
         <input
           ref={fileInputRef}
           type="file"
@@ -95,44 +95,44 @@ export const UploadCV: React.FC<UploadCVProps> = ({
         
         {!file && !success && (
           <div className="space-y-4">
-            <File className="w-12 h-12 text-gray-500 mx-auto" />
-            <p className="text-gray-400 text-sm">
+            <File className="w-12 h-12 text-app-subtle mx-auto" />
+            <p className="text-app-muted text-sm">
               Glissez-déposez votre document (PDF) ou
             </p>
             <label
               htmlFor={`upload-${uniqueId}`}
-              className="inline-block px-4 py-2 bg-brand-600/20 text-brand-400 rounded-lg font-semibold text-sm cursor-pointer hover:bg-brand-600/30 transition"
+              className="inline-block px-4 py-2 bg-brand-600/20 text-brand-600 dark:text-brand-400 rounded-lg font-semibold text-sm cursor-pointer hover:bg-brand-600/30 transition"
             >
               Parcourir...
             </label>
-            <p className="text-xs text-gray-500">{description}</p>
+            <p className="text-xs text-app-subtle">{description}</p>
           </div>
         )}
         
         {file && !success && (
-          <div className="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg">
+          <div className="flex items-center justify-between p-3 bg-app-surface-2 rounded-lg">
             <div className="flex items-center gap-3">
-              <File className="w-8 h-8 text-brand-400" />
+              <File className="w-8 h-8 text-brand-600 dark:text-brand-400" />
               <div className="text-left">
-                <p className="text-white text-sm font-medium truncate max-w-[200px]">
+                <p className="text-app-text text-sm font-medium truncate max-w-[200px]">
                   {file.name}
                 </p>
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-app-muted">
                   {(file.size / 1024).toFixed(1)} KB
                 </p>
               </div>
             </div>
             <button
               onClick={handleRemoveFile}
-              className="p-1.5 hover:bg-gray-700 rounded-lg transition"
+              className="p-1.5 hover:bg-app-border-strong rounded-lg transition"
             >
-              <X className="w-5 h-5 text-gray-400 hover:text-red-400" />
+              <X className="w-5 h-5 text-app-muted hover:text-red-700 dark:hover:text-red-400" />
             </button>
           </div>
         )}
         
         {success && (
-          <div className="flex items-center gap-3 text-emerald-400 justify-center">
+          <div className="flex items-center gap-3 text-emerald-600 dark:text-emerald-400 justify-center">
             <CheckCircle className="w-8 h-8" />
             <span className="font-medium">{successMessage}</span>
           </div>
@@ -140,7 +140,7 @@ export const UploadCV: React.FC<UploadCVProps> = ({
       </div>
       
       {error && (
-        <div className="flex items-center gap-2 text-red-400 text-sm bg-red-500/10 px-4 py-2 rounded-lg">
+        <div className="flex items-center gap-2 text-red-600 dark:text-red-400 text-sm bg-red-500/10 px-4 py-2 rounded-lg">
           <AlertCircle className="w-4 h-4" />
           {error}
         </div>

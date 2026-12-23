@@ -227,7 +227,7 @@ export const InterviewSession: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh] text-gray-400 gap-3">
+      <div className="flex items-center justify-center min-h-[60vh] text-app-muted gap-3">
         <Loader2 className="w-6 h-6 animate-spin" />
         Chargement de l'entretien...
       </div>
@@ -237,7 +237,7 @@ export const InterviewSession: React.FC = () => {
   if (error && !session) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16">
-        <div className="flex items-center gap-2 text-red-400 bg-red-500/10 px-4 py-3 rounded-lg border-red-500/20">
+        <div className="flex items-center gap-2 text-red-600 dark:text-red-400 bg-red-500/10 px-4 py-3 rounded-lg border-red-500/20">
           <AlertCircle className="w-5 h-5 flex-shrink-0" />
           {error}
         </div>
@@ -251,13 +251,13 @@ export const InterviewSession: React.FC = () => {
       <div className="max-w-3xl mx-auto px-4 py-16 space-y-6 text-center">
         <div className="flex justify-center">
           <div className="p-4 bg-emerald-500/10 rounded-full">
-            <CheckCircle2 className="w-12 h-12 text-emerald-400" />
+            <CheckCircle2 className="w-12 h-12 text-emerald-600 dark:text-emerald-400" />
           </div>
         </div>
-        <h1 className="text-3xl font-extrabold text-white">
+        <h1 className="text-3xl font-extrabold text-app-text">
           Entretien terminé
         </h1>
-        <p className="text-gray-400">
+        <p className="text-app-muted">
           Vous avez répondu à {answeredCount} question
           {answeredCount > 1 ? "s" : ""} sur {total}. Vos réponses ont bien été
           enregistrées.
@@ -276,7 +276,7 @@ export const InterviewSession: React.FC = () => {
 
   if (!session || !currentQuestion) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-16 text-gray-400">
+      <div className="max-w-3xl mx-auto px-4 py-16 text-app-muted">
         Aucune question disponible pour cette session.
       </div>
     );
@@ -290,19 +290,19 @@ export const InterviewSession: React.FC = () => {
     <div className="max-w-3xl mx-auto px-4 py-10 space-y-6">
       {/* En-tête : titre de la préparation + progression */}
       <div className="space-y-3">
-        <h1 className="text-2xl font-extrabold text-white truncate">
+        <h1 className="text-2xl font-extrabold text-app-text truncate">
           {contextTitle}
         </h1>
         <div className="flex items-center justify-between text-sm">
-          <span className="font-semibold text-brand-400">
+          <span className="font-semibold text-brand-600 dark:text-brand-400">
             Question {currentIndex + 1} / {total}
           </span>
-          <span className="text-gray-500">
+          <span className="text-app-subtle">
             {answeredCount} réponse{answeredCount > 1 ? "s" : ""} enregistrée
             {answeredCount > 1 ? "s" : ""}
           </span>
         </div>
-        <div className="w-full h-2 bg-gray-800 rounded-full overflow-hidden">
+        <div className="w-full h-2 bg-app-surface rounded-full overflow-hidden">
           <div
             className="h-full bg-gradient-to-r from-brand-600 to-indigo-500 transition-all"
             style={{ width: `${(answeredCount / Math.max(total, 1)) * 100}%` }}
@@ -311,38 +311,38 @@ export const InterviewSession: React.FC = () => {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 text-red-400 text-sm bg-red-500/10 px-4 py-3 rounded-lg border-red-500/20">
+        <div className="flex items-center gap-2 text-red-600 dark:text-red-400 text-sm bg-red-500/10 px-4 py-3 rounded-lg border-red-500/20">
           <AlertCircle className="w-5 h-5 flex-shrink-0" />
           {error}
         </div>
       )}
 
       {/* Question courante */}
-      <div className="glass-card p-6 rounded-2xl border-gray-800 space-y-4">
+      <div className="glass-card p-6 rounded-2xl border-app-border-subtle space-y-4">
         <div className="flex gap-2 text-xs font-semibold uppercase tracking-wider">
-          <span className="bg-brand-500/20 text-brand-400 px-2 py-0.5 rounded">
+          <span className="bg-brand-500/20 text-brand-600 dark:text-brand-400 px-2 py-0.5 rounded">
             {currentQuestion.category}
           </span>
           <span
             className={`px-2 py-0.5 rounded ${
               currentQuestion.difficulty === "hard"
-                ? "bg-red-500/20 text-red-400"
+                ? "bg-red-500/20 text-red-600 dark:text-red-400"
                 : currentQuestion.difficulty === "easy"
-                  ? "bg-emerald-500/20 text-emerald-400"
-                  : "bg-amber-500/20 text-amber-400"
+                  ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400"
+                  : "bg-amber-500/20 text-amber-600 dark:text-amber-400"
             }`}
           >
             {currentQuestion.difficulty}
           </span>
         </div>
 
-        <p className="text-lg text-gray-100 leading-relaxed flex items-start gap-2">
-          <Sparkles className="w-5 h-5 text-amber-400 flex-shrink-0 mt-1" />
+        <p className="text-lg text-app-text leading-relaxed flex items-start gap-2">
+          <Sparkles className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-1" />
           {currentQuestion.text}
         </p>
 
         {/* Réponse vocale : enregistrement micro puis transcription IA. */}
-        <div className="rounded-xl border border-gray-800 bg-gray-900/40 p-4 space-y-3">
+        <div className="rounded-xl border border-app-border-subtle bg-app-surface-2 p-4 space-y-3">
           <div className="flex flex-wrap items-center gap-3">
             {recorder.status === "recording" ? (
               <button
@@ -358,7 +358,7 @@ export const InterviewSession: React.FC = () => {
               <button
                 onClick={recorder.start}
                 disabled={audioBusy || saving}
-                className="flex items-center gap-2 px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white text-sm font-semibold rounded-lg transition disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 bg-app-surface hover:bg-app-border-strong text-app-text text-sm font-semibold rounded-lg transition disabled:opacity-50"
               >
                 <Mic className="w-4 h-4" />
                 {recorder.blob ? "Réenregistrer" : "Répondre à l'oral"}
@@ -366,7 +366,7 @@ export const InterviewSession: React.FC = () => {
             )}
 
             {recorder.status === "recording" && (
-              <span className="flex items-center gap-2 text-sm text-red-400">
+              <span className="flex items-center gap-2 text-sm text-red-600 dark:text-red-400">
                 <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />
                 Enregistrement en cours…
               </span>
@@ -397,7 +397,7 @@ export const InterviewSession: React.FC = () => {
                 <button
                   onClick={recorder.reset}
                   disabled={audioBusy}
-                  className="flex items-center gap-1 text-xs text-gray-400 hover:text-white transition disabled:opacity-50"
+                  className="flex items-center gap-1 text-xs text-app-muted hover:text-app-text transition disabled:opacity-50"
                 >
                   <RotateCcw className="w-3.5 h-3.5" /> Annuler
                 </button>
@@ -406,24 +406,24 @@ export const InterviewSession: React.FC = () => {
           </div>
 
           {recorder.error && (
-            <p className="text-xs text-amber-400">{recorder.error}</p>
+            <p className="text-xs text-amber-600 dark:text-amber-400">{recorder.error}</p>
           )}
           {audioNotice && (
-            <p className="text-xs text-emerald-400">{audioNotice}</p>
+            <p className="text-xs text-emerald-600 dark:text-emerald-400">{audioNotice}</p>
           )}
           {hasAudio[currentQuestion.id] && !recorder.blob && (
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-app-subtle">
               Un enregistrement vocal est associé à cette question.
             </p>
           )}
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-app-subtle">
             Enregistrez votre réponse à l'oral : elle sera transcrite en texte, que
             vous pourrez relire et corriger avant de valider.
           </p>
         </div>
 
         <div className="pt-2">
-          <label className="block text-sm font-medium text-gray-400 mb-2">
+          <label className="block text-sm font-medium text-app-muted mb-2">
             Votre réponse :
           </label>
           <textarea
@@ -432,30 +432,30 @@ export const InterviewSession: React.FC = () => {
             rows={8}
             disabled={saving || audioBusy}
             placeholder="Rédigez votre réponse ici, ou enregistrez-la à l'oral…"
-            className="w-full bg-gray-900 border-gray-700 rounded-lg px-4 py-3 text-white focus:border-brand-500 outline-none resize-y disabled:opacity-60"
+            className="w-full border bg-app-input border-app-border rounded-lg px-4 py-3 text-app-text placeholder-app-subtle focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none resize-y disabled:opacity-60"
           />
         </div>
 
-        <div className="flex items-center justify-between text-xs text-gray-500">
+        <div className="flex items-center justify-between text-xs text-app-subtle">
           <div className="flex items-center gap-2">
             <Mic className="w-4 h-4" />
             Réponse écrite ou orale (transcription IA)
           </div>
           <div className="flex items-center gap-2">
             {saveStatus === 'saving' && (
-              <span className="flex items-center gap-1 text-amber-400">
+              <span className="flex items-center gap-1 text-amber-600 dark:text-amber-400">
                 <Loader2 className="w-3.5 h-3.5 animate-spin" /> Enregistrement…
               </span>
             )}
             {saveStatus === 'saved' && (
-              <span className="flex items-center gap-1 text-emerald-400">
+              <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
                 <CheckCircle2 className="w-3.5 h-3.5" /> Enregistré
               </span>
             )}
             {saveStatus === 'error' && (
               <button
                 onClick={() => saveCurrent(answerText)}
-                className="flex items-center gap-1 text-red-400 hover:text-red-300 underline"
+                className="flex items-center gap-1 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 underline"
               >
                 <AlertCircle className="w-3.5 h-3.5" /> Échec — réessayer
               </button>
@@ -469,7 +469,7 @@ export const InterviewSession: React.FC = () => {
         <button
           onClick={() => setCurrentIndex(Math.max(0, currentIndex - 1))}
           disabled={currentIndex === 0 || saving}
-          className="px-4 py-2.5 text-sm font-medium text-gray-300 hover:text-white bg-gray-800/60 hover:bg-gray-800 rounded-lg transition disabled:opacity-40 disabled:cursor-not-allowed"
+          className="px-4 py-2.5 text-sm font-medium text-app-text-2 hover:text-app-text bg-app-surface hover:bg-app-hover rounded-lg transition disabled:opacity-40 disabled:cursor-not-allowed"
         >
           Question précédente
         </button>
@@ -515,7 +515,7 @@ export const InterviewSession: React.FC = () => {
             if (ok) setCurrentIndex(currentIndex + 1);
           }}
               disabled={saving}
-              className="flex items-center gap-2 px-5 py-2.5 bg-gray-800 hover:bg-gray-700 text-white font-semibold rounded-lg transition disabled:opacity-50"
+              className="flex items-center gap-2 px-5 py-2.5 bg-app-surface hover:bg-app-border-strong text-app-text font-semibold rounded-lg transition disabled:opacity-50"
             >
               Question suivante <ArrowRight className="w-4 h-4" />
             </button>
