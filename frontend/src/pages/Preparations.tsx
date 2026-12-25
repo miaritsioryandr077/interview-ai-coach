@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Document } from '../types/document';
 import { Context } from '../types/context';
 import { InterviewSession as InterviewSessionData } from '../types/session';
@@ -27,6 +27,8 @@ import {
  */
 export const Preparations: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const highlightedContextId = Number(searchParams.get('context')) || null;
   const [starting, setStarting] = useState<Record<number, boolean>>({});
   const [cvs, setCvs] = useState<Document[]>([]);
   const [jobs, setJobs] = useState<Document[]>([]);
@@ -103,6 +105,13 @@ export const Preparations: React.FC = () => {
     };
     fetchData();
   }, []);
+
+  useEffect(() => {
+    if (!highlightedContextId || contexts.length === 0) return;
+    document
+      .getElementById(`preparation-${highlightedContextId}`)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [highlightedContextId, contexts]);
 
   const handleCreateContext = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -282,7 +291,12 @@ export const Preparations: React.FC = () => {
             contexts.map((ctx) => (
               <div
                 key={ctx.id}
-                className="p-5 bg-app-surface-2 rounded-xl border border-app-border-subtle space-y-4"
+                id={`preparation-${ctx.id}`}
+                className={`scroll-mt-24 p-5 bg-app-surface-2 rounded-xl border space-y-4 transition ${
+                  highlightedContextId === ctx.id
+                    ? 'border-brand-500 ring-2 ring-brand-500/40'
+                    : 'border-app-border-subtle'
+                }`}
               >
                 <div className="text-sm text-app-muted flex justify-between">
                   <span>

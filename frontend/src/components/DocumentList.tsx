@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { File, Trash2, Calendar, FileText, CheckCircle2 } from 'lucide-react';
 import { Document, DocumentType } from '../types/document';
 
@@ -6,9 +6,22 @@ interface DocumentListProps {
   documents: Document[];
   onDelete: (id: number) => void;
   loading?: boolean;
+  highlightId?: number | null;
 }
 
-export const DocumentList: React.FC<DocumentListProps> = ({ documents, onDelete, loading }) => {
+export const DocumentList: React.FC<DocumentListProps> = ({
+  documents,
+  onDelete,
+  loading,
+  highlightId,
+}) => {
+  useEffect(() => {
+    if (!highlightId || loading || documents.length === 0) return;
+    document
+      .getElementById(`document-${highlightId}`)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [highlightId, loading, documents]);
+
   const getIcon = (type: DocumentType) => {
     return type === DocumentType.CV ? <FileText className="w-5 h-5 text-brand-700 dark:text-brand-400" /> : <File className="w-5 h-5 text-brand-700 dark:text-brand-400" />;
   };
@@ -39,7 +52,12 @@ export const DocumentList: React.FC<DocumentListProps> = ({ documents, onDelete,
       {documents.map((doc) => (
         <div
           key={doc.id}
-          className="flex items-center justify-between p-4 bg-app-surface-2 rounded-xl border border-app-border-subtle hover:border-app-border-strong transition"
+          id={`document-${doc.id}`}
+          className={`scroll-mt-24 flex items-center justify-between p-4 bg-app-surface-2 rounded-xl border transition ${
+            highlightId === doc.id
+              ? 'border-brand-500 ring-2 ring-brand-500/40'
+              : 'border-app-border-subtle hover:border-app-border-strong'
+          }`}
         >
           <div className="flex items-center gap-3 min-w-0">
             {getIcon(doc.document_type)}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { UploadCV } from '../components/UploadCV';
 import { DocumentList } from '../components/DocumentList';
 import { documentService } from '../services/documentService';
@@ -6,6 +7,8 @@ import { Document } from '../types/document';
 import { FileText, Briefcase } from 'lucide-react';
 
 export const Documents: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const highlightedDocumentId = Number(searchParams.get('document')) || null;
   const [documents, setDocuments] = useState<Document[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -75,6 +78,7 @@ export const Documents: React.FC = () => {
           documents={documents.filter(d => d.document_type === 'cv')}
           onDelete={handleDelete}
           loading={loading}
+          highlightId={highlightedDocumentId}
         />
       </div>
 
@@ -87,6 +91,7 @@ export const Documents: React.FC = () => {
           documents={documents.filter(d => d.document_type === 'job_offer')}
           onDelete={handleDelete}
           loading={loading}
+          highlightId={highlightedDocumentId}
         />
       </div>
     </div>
