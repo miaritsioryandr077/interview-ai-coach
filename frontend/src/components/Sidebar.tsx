@@ -1,5 +1,5 @@
-import React from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import React, { useEffect, useRef } from 'react';
+import { Link, useLocation, useNavigationType } from 'react-router-dom';
 import { LayoutGroup, MotionConfig, motion } from 'framer-motion';
 import {
   BookOpen,
@@ -44,6 +44,25 @@ const NAV_ITEMS = [
   { to: '/profile', label: 'Profil', icon: UserIcon },
 ];
 
+/** Section principale correspondant directement à l'URL (ou à ses sous-chemins). */
+const getDirectSection = (pathname: string): string | null => {
+  const match = NAV_ITEMS.find(
+    ({ to }) => pathname === to || pathname.startsWith(`${to}/`),
+  );
+  return match?.to ?? null;
+};
+
+/** Section logique par défaut des pages de détail sans entrée dédiée au menu. */
+const getFallbackSection = (pathname: string): string | null => {
+  if (pathname === '/sessions' || pathname.startsWith('/sessions/')) {
+    return '/history';
+  }
+  if (pathname === '/interview' || pathname.startsWith('/interview/')) {
+    return '/preparations';
+  }
+  return null;
+};
+
 const getInitials = (value?: string): string => {
   if (!value) return '?';
   const parts = value.trim().split(/\s+/).filter(Boolean);
@@ -59,6 +78,28 @@ interface SidebarProps {
 
 export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
   const { user } = useAuth();
+  const location = useLocation();
+  const navigationType = useNavigationType();
+  const directSection = getDirectSection(location.pathname);
+  const lastDirectSectionRef = useRef<string | null>(directSection);
+
+  useEffect(() => {
+    if (directSection) {
+      lastDirectSectionRef.current = directSection;
+    }
+  }, [directSection]);
+
+  // Sur une page de détail ouverte depuis une section, on conserve la section
+  // d'origine. Sur un accès direct (rechargement, retour navigateur), on
+  // retombe sur la section logique de la page.
+  const fallbackSection = getFallbackSection(location.pathname);
+  const activeSection =
+    directSection ??
+    (navigationType === 'POP'
+      ? fallbackSection
+      : lastDirectSectionRef.current ?? fallbackSection) ??
+    '/dashboard';
+
   const displayName =
     user?.full_name ||
     [user?.first_name, user?.last_name].filter(Boolean).join(' ') ||
@@ -101,44 +142,41 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
               <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-app-subtle">
                 Espace de travail
               </p>
-{NAV_ITEMS.map(({ to, label, icon: Icon }) => (
-  <NavLink
-    key={to}
-    to={to}
-    end={to === '/dashboard'}
-    onClick={onClose}
-    className={({ isActive }) =>
-      `group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-brand-500 ${
+{NAV_ITEMS.map(({ to, label, icon: Icon }) => {
+  const isActive = activeSection === to;
+  return (
+    <Link
+      key={to}
+      to={to}
+      onClick={onClose}
+      aria-current={isActive ? 'page' : undefined}
+      className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-brand-500 ${
         isActive
           ? 'font-semibold text-brand-700 dark:text-brand-300'
           : 'font-medium text-app-muted hover:bg-app-hover hover:text-app-text'
-      }`
-    }
-  >
-    {({ isActive }) => (
-      <>
-        {isActive && (
-          <motion.span
-            layoutId="active-pill"
-            aria-hidden="true"
-            className="absolute inset-0 bg-brand-500/15 dark:bg-brand-500/20"
-            style={{ borderRadius: 12 }}
-            transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-          />
-        )}
-        <Icon
+      }`}
+    >
+      {isActive && (
+        <motion.span
+          layoutId="active-pill"
           aria-hidden="true"
-          className={`relative z-10 h-[18px] w-[18px] shrink-0 transition-colors ${
-            isActive
-              ? 'text-brand-700 dark:text-brand-300'
-              : 'text-app-subtle group-hover:text-app-text-2'
-          }`}
+          className="absolute inset-0 bg-brand-500/15 dark:bg-brand-500/20"
+          style={{ borderRadius: 12 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 34 }}
         />
-        <span className="relative z-10">{label}</span>
-      </>
-    )}
-  </NavLink>
-))}
+      )}
+      <Icon
+        aria-hidden="true"
+        className={`relative z-10 h-[18px] w-[18px] shrink-0 transition-colors ${
+          isActive
+            ? 'text-brand-700 dark:text-brand-300'
+            : 'text-app-subtle group-hover:text-app-text-2'
+        }`}
+      />
+      <span className="relative z-10">{label}</span>
+    </Link>
+  );
+})}
             </motion.nav>
           </LayoutGroup>
         </MotionConfig>
