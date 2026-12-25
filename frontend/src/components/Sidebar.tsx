@@ -2,7 +2,6 @@ import React from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { LayoutGroup, MotionConfig, motion } from 'framer-motion';
 import {
-  Bot,
   BookOpen,
   Clock,
   FileText,
@@ -26,12 +25,12 @@ export const Brand: React.FC<BrandProps> = ({ onClick }) => (
     <img
       src="/logoclair.png"
       alt="InterviewAI Coach"
-      className="h-10 w-auto max-w-full object-contain dark:hidden"
+      className="h-12 w-auto max-w-full object-contain dark:hidden"
     />
     <img
       src="/logosombre.png"
       alt="InterviewAI Coach"
-      className="hidden h-10 w-auto max-w-full object-contain dark:block"
+      className="hidden h-12 w-auto max-w-full object-contain dark:block"
     />
   </Link>
 );

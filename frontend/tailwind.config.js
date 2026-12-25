@@ -9,6 +9,7 @@ export default {
     extend: {
       fontFamily: {
         sans: [
+          'Geist Variable',
           'Geist',
           'ui-sans-serif',
           'system-ui',
@@ -18,6 +19,7 @@ export default {
           'sans-serif',
         ],
         display: [
+          'Geist Variable',
           'Geist',
           'ui-sans-serif',
           'system-ui',
