@@ -35,5 +35,11 @@ class Document(Base):
         nullable=True
     )
     
-    # Relation
+    # Relations
     user: Mapped["User"] = relationship("User", back_populates="documents")
+    chunks: Mapped[list["DocumentChunk"]] = relationship(
+        "DocumentChunk",
+        back_populates="document",
+        cascade="all, delete-orphan",
+        order_by="DocumentChunk.chunk_index",
+    )

@@ -1,6 +1,6 @@
 from typing import Optional
 from pathlib import Path
-from pydantic import computed_field
+from pydantic import computed_field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -41,6 +41,18 @@ class Settings(BaseSettings):
     OPENAI_API_KEY: Optional[str] = None
     GROQ_API_KEY: Optional[str] = None
     GEMINI_API_KEY: Optional[str] = None
+
+    # RAG / embeddings (Gemini)
+    EMBEDDING_MODEL: str = "gemini-embedding-001"
+    EMBEDDING_DIM: int = 1536
+    RAG_SIMILARITY_THRESHOLD: float = 0.30
+
+    @field_validator("EMBEDDING_DIM")
+    @classmethod
+    def validate_embedding_dim(cls, value: int) -> int:
+        if not 1 <= value <= 2000:
+            raise ValueError("EMBEDDING_DIM doit être compris entre 1 et 2000.")
+        return value
 
     model_config = SettingsConfigDict(
         env_file=Path(__file__).resolve().parents[2] / ".env",
