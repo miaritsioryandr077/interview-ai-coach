@@ -17,6 +17,7 @@ import {
   Loader2,
   LogOut,
   Menu,
+  MessageSquare,
   Search,
   TrendingUp,
   User as UserIcon,
@@ -45,6 +46,13 @@ const SEARCH_PAGES: SearchPage[] = [
     to: '/dashboard',
     keywords: 'accueil dashboard vue ensemble statistiques',
     icon: LayoutDashboard,
+  },
+  {
+    label: 'Coach Léo',
+    description: 'Discuter avec Léo à partir de vos documents',
+    to: '/coach',
+    keywords: 'coach leo chat conversation ia rag question reponse entretien',
+    icon: MessageSquare,
   },
   {
     label: 'Préparations',

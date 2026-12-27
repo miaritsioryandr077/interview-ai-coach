@@ -6,6 +6,7 @@ import {
   Clock,
   FileText,
   LayoutDashboard,
+  MessageSquare,
   TrendingUp,
   User as UserIcon,
   X,
@@ -25,18 +26,19 @@ export const Brand: React.FC<BrandProps> = ({ onClick }) => (
     <img
       src="/logoclair.png"
       alt="InterviewAI Coach"
-      className="h-12 w-auto max-w-full object-contain dark:hidden"
+      className="h-11 w-auto max-w-full object-contain dark:hidden"
     />
     <img
       src="/logosombre.png"
       alt="InterviewAI Coach"
-      className="hidden h-12 w-auto max-w-full object-contain dark:block"
+      className="hidden h-11 w-auto max-w-full object-contain dark:block"
     />
   </Link>
 );
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
+  { to: '/coach', label: 'Coach Léo', icon: MessageSquare },
   { to: '/preparations', label: 'Préparations', icon: BookOpen },
   { to: '/documents', label: 'Documents', icon: FileText },
   { to: '/history', label: 'Historique', icon: Clock },

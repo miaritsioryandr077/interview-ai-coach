@@ -7,6 +7,7 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
 import { Dashboard } from './pages/Dashboard';
+import { Coach } from './pages/Coach';
 import { Preparations } from './pages/Preparations';
 import { Profile } from './pages/Profile';
 import { Documents } from './pages/Documents';
@@ -31,6 +32,14 @@ export const App: React.FC = () => {
                 element={
                   <ProtectedRoute>
                     <Dashboard />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/coach"
+                element={
+                  <ProtectedRoute>
+                    <Coach />
                   </ProtectedRoute>
                 }
               />
