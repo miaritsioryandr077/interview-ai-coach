@@ -5,9 +5,13 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, Session
 from sqlalchemy.pool import StaticPool
 
+import app.main as main_module
 from app.main import app
+from app.core import database
 from app.core.database import get_db
 from app.db.base import Base
+from app.services.embedding_service import embedding_service
+from app.core.config import settings
 
 SQLALCHEMY_TEST_DATABASE_URL = "sqlite:///:memory:"
 
@@ -27,14 +31,35 @@ def override_get_db() -> Generator[Session, None, None]:
         db.close()
 
 
+@pytest.fixture(autouse=True)
+def block_real_ai(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Aucun appel réseau réel aux embeddings Gemini pendant les tests."""
+    monkeypatch.setattr(settings, "GEMINI_API_KEY", None)
+
+    async def _blocked(*args, **kwargs):
+        raise AssertionError("Appel réel aux embeddings interdit pendant les tests")
+
+    monkeypatch.setattr(embedding_service, "_embed_one", _blocked)
+
+
 @pytest.fixture(scope="module", autouse=True)
 def setup_db() -> Generator[None, None, None]:
     """
     Create database tables before tests run and drop after module completion.
+    Les tâches de fond (indexation) et le lifespan FastAPI utilisent aussi la
+    base SQLite de test pour ne jamais toucher la base PostgreSQL réelle.
     """
+    old_main_engine = main_module.engine
+    old_session_local = database.SessionLocal
+    main_module.engine = engine
+    database.SessionLocal = TestingSessionLocal
     Base.metadata.create_all(bind=engine)
-    yield
-    Base.metadata.drop_all(bind=engine)
+    try:
+        yield
+    finally:
+        Base.metadata.drop_all(bind=engine)
+        main_module.engine = old_main_engine
+        database.SessionLocal = old_session_local
 
 
 @pytest.fixture(scope="module")
