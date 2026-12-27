@@ -346,4 +346,104 @@ Réponds STRICTEMENT en JSON avec ce format:
             data = response.json()
             return data["choices"][0]["message"]["content"]
 
+    async def generate_chat_response(
+        self,
+        system_prompt: str,
+        messages: list[dict[str, str]],
+        timeout: float = 120.0,
+    ) -> str:
+        """Génère une réponse texte de chat (non structurée, non streamée).
+
+        ``messages`` est l'historique au format OpenAI
+        (``[{"role": "user"|"assistant", "content": "..."}]``).
+        """
+        if not self.api_key:
+            raise RuntimeError("Aucune clé API IA configurée pour le chat.")
+
+        if self.provider == "gemini":
+            gemini_contents = []
+            for message in messages:
+                role = "model" if message.get("role") == "assistant" else "user"
+                gemini_contents.append(
+                    {
+                        "role": role,
+                        "parts": [{"text": message.get("content", "")}],
+                    }
+                )
+
+            last_error = None
+            async with httpx.AsyncClient() as client:
+                for model in self.models:
+                    url = f"{self.gemini_base_url}/{model}:generateContent"
+                    try:
+                        response = await client.post(
+                            url,
+                            headers={
+                                "Content-Type": "application/json",
+                                "x-goog-api-key": self.api_key,
+                            },
+                            json={
+                                "systemInstruction": {
+                                    "parts": [{"text": system_prompt}]
+                                },
+                                "contents": gemini_contents,
+                                "generationConfig": {
+                                    "maxOutputTokens": 1500,
+                                    "temperature": 0.4,
+                                },
+                            },
+                            timeout=timeout,
+                        )
+                        response.raise_for_status()
+                        data = response.json()
+                        candidate = (data.get("candidates") or [{}])[0]
+                        parts = (
+                            (candidate.get("content") or {}).get("parts") or []
+                        )
+                        text = "".join(
+                            part.get("text", "") for part in parts if isinstance(part, dict)
+                        ).strip()
+                        if text:
+                            self.model = model
+                            return text
+                        logger.warning(
+                            "Gemini chat model %s returned empty content, trying next...",
+                            model,
+                        )
+                    except httpx.HTTPStatusError as exc:
+                        status_code = exc.response.status_code
+                        logger.warning(
+                            "Gemini chat model %s failed (HTTP %s).",
+                            model,
+                            status_code,
+                        )
+                        last_error = exc
+                        if status_code not in (404, 429, 500, 503):
+                            raise
+            if last_error:
+                raise last_error
+            raise RuntimeError("Aucun modèle Gemini disponible pour le chat.")
+
+        async with httpx.AsyncClient() as client:
+            response = await client.post(
+                self.api_url,
+                headers={"Authorization": f"Bearer {self.api_key}"},
+                json={
+                    "model": self.model,
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        *messages,
+                    ],
+                    "max_tokens": 1500,
+                    "temperature": 0.4,
+                },
+                timeout=timeout,
+            )
+            response.raise_for_status()
+            data = response.json()
+            content = data["choices"][0]["message"]["content"]
+            if not content or not str(content).strip():
+                raise RuntimeError("Réponse vide du fournisseur LLM.")
+            return str(content).strip()
+
 llm_service = LLMService()

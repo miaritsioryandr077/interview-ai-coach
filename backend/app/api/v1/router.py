@@ -8,6 +8,7 @@ from app.api.v1.endpoints import (
     progress,
     sessions,
     dashboard,
+    conversations,
 )
 
 api_router = APIRouter()
@@ -19,3 +20,4 @@ api_router.include_router(contexts.router, prefix="/contexts", tags=["Contexts"]
 api_router.include_router(sessions.router, prefix="/sessions", tags=["Interview Sessions"])
 api_router.include_router(progress.router, tags=["Progress"])
 api_router.include_router(dashboard.router, prefix="/dashboard", tags=["Dashboard"])
+api_router.include_router(conversations.router, prefix="/conversations", tags=["Coach Léo"])
