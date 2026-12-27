@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:16-alpine
+    image: pgvector/pgvector:pg16
     container_name: interviewai_db
     restart: unless-stopped
     environment:
@@ -10,7 +10,7 @@ services:
     ports:
       - "5433:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data_pgvector:/var/lib/postgresql/data
     healthcheck:
       test:
         [
@@ -86,4 +86,6 @@ services:
         condition: service_healthy
 
 volumes:
+  # Ancien volume PostgreSQL Alpine conservé intact pour rollback.
   postgres_data:
+  postgres_data_pgvector:
