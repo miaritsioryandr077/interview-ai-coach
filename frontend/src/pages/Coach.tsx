@@ -4,6 +4,7 @@ import {
 } from 'lucide-react';
 import { RobotIcon } from '../components/RobotIcon';
 import { CoachLoader } from '../components/CoachLoader';
+import { FormattedMessage } from '../components/FormattedMessage';
 import { chatService } from '../services/chatService';
 import { ChatMessage, ChatSource, Conversation } from '../types/chat';
 
@@ -75,11 +76,15 @@ const MessageBubble: React.FC<{ message: ChatMessage }> = ({ message }) => {
       {!isUser && <AssistantAvatar />}
       <div className={`min-w-0 ${isUser ? 'max-w-[85%] sm:max-w-[75%]' : 'flex-1'}`}>
         {/* Rendu strictement textuel : aucun HTML brut du modèle n'est interprété. */}
-        <p className={`whitespace-pre-wrap break-words text-[15px] leading-7 text-app-text ${
-          isUser ? 'rounded-3xl rounded-br-md bg-brand-500/15 px-4 py-2.5' : 'pt-0.5'
-        }`}>
-          {message.content}
-        </p>
+        {isUser ? (
+          <p className="whitespace-pre-wrap break-words text-[15px] leading-7 text-app-text rounded-3xl rounded-br-md bg-brand-500/15 px-4 py-2.5">
+            {message.content}
+          </p>
+        ) : (
+          <div className="break-words text-[15px] leading-7 text-app-text pt-0.5">
+            <FormattedMessage content={message.content} />
+          </div>
+        )}
         {!isUser && message.sources && message.sources.length > 0 && (
           <SourceList sources={message.sources} />
         )}
