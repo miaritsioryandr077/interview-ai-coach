@@ -1,23 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AlertCircle, ArrowLeft, CheckCircle2, Save } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { fetchApi } from '../lib/api';
-import {
-  User as UserIcon,
-  Save,
-  CheckCircle2,
-  AlertCircle,
-  ArrowLeft,
-  BookOpen,
-  Target,
-  Globe,
-  Briefcase,
-  Mail,
-  Calendar,
-} from 'lucide-react';
 import type { User } from '../context/AuthContext';
-
-// ─── Types ───────────────────────────────────────────────────────────────────
+import { fetchApi } from '../lib/api';
+import { CoachLoader } from '../components/CoachLoader';
 
 interface ProfileForm {
   first_name: string;
@@ -28,10 +15,9 @@ interface ProfileForm {
   preferred_language: string;
 }
 
-// ─── Option maps ──────────────────────────────────────────────────────────────
+type Option = { value: string; label: string };
 
-const EDUCATION_LEVELS = [
-  { value: '', label: '— Choisir un niveau —' },
+const EDUCATION_LEVELS: Option[] = [
   { value: 'lycee', label: 'Lycée (Bac)' },
   { value: 'licence', label: 'Licence (Bac+3)' },
   { value: 'master', label: 'Master (Bac+5)' },
@@ -39,8 +25,7 @@ const EDUCATION_LEVELS = [
   { value: 'autre', label: 'Autre' },
 ];
 
-const OBJECTIVES = [
-  { value: '', label: '— Choisir un objectif —' },
+const OBJECTIVES: Option[] = [
   { value: 'stage', label: 'Obtenir un stage' },
   { value: 'emploi', label: 'Trouver un emploi' },
   { value: 'concours', label: 'Préparer un concours' },
@@ -48,54 +33,102 @@ const OBJECTIVES = [
   { value: 'autre', label: 'Autre' },
 ];
 
-const LANGUAGES = [
-  { value: '', label: '— Choisir une langue —' },
+const LANGUAGES: Option[] = [
   { value: 'fr', label: '🇫🇷 Français' },
   { value: 'en', label: '🇬🇧 English' },
 ];
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
+const toForm = (user: User | null | undefined): ProfileForm => ({
+  first_name: user?.first_name ?? '',
+  last_name: user?.last_name ?? '',
+  education_level: user?.education_level ?? '',
+  field: user?.field ?? '',
+  objective: user?.objective ?? '',
+  preferred_language: user?.preferred_language ?? '',
+});
 
-const labelFor = (options: { value: string; label: string }[], value: string) =>
-  options.find((o) => o.value === value)?.label ?? value;
+const inputClass =
+  'w-full rounded-xl border border-app-border bg-app-surface-2 px-4 py-2.5 text-sm text-app-text placeholder:text-app-subtle transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30';
 
-// ─── Component ───────────────────────────────────────────────────────────────
+const Section: React.FC<{ title: string; hint: string; children: React.ReactNode }> = ({
+  title, hint, children,
+}) => (
+  <section className="grid gap-4 border-b border-app-border-subtle p-6 last:border-b-0 md:grid-cols-[180px_1fr] md:gap-8 sm:p-8">
+    <div>
+      <h2 className="text-base font-bold text-app-text">{title}</h2>
+      <p className="mt-1 text-xs leading-relaxed text-app-subtle">{hint}</p>
+    </div>
+    <div className="min-w-0 space-y-5">{children}</div>
+  </section>
+);
+
+const TextField: React.FC<
+  { label: string } & React.InputHTMLAttributes<HTMLInputElement>
+> = ({ label, ...props }) => (
+  <label className="block space-y-1.5">
+    <span className="text-sm font-medium text-app-text-2">{label}</span>
+    <input type="text" className={inputClass} {...props} />
+  </label>
+);
+
+/** Choix en pastilles ; un second clic désélectionne (champ optionnel). */
+const Chips: React.FC<{
+  label: string;
+  options: Option[];
+  value: string;
+  onSelect: (value: string) => void;
+}> = ({ label, options, value, onSelect }) => (
+  <div role="group" aria-label={label}>
+    <p className="mb-2 text-sm font-medium text-app-text-2">{label}</p>
+    <div className="flex flex-wrap gap-2">
+      {options.map((option) => {
+        const selected = option.value === value;
+        return (
+          <button key={option.value} type="button" aria-pressed={selected}
+            onClick={() => onSelect(selected ? '' : option.value)}
+            className={`rounded-full border px-4 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
+              selected
+                ? 'border-brand-500 bg-brand-500/15 font-semibold text-brand-700 dark:text-brand-300'
+                : 'border-app-border text-app-muted hover:bg-app-hover hover:text-app-text'
+            }`}>
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
+  </div>
+);
 
 export const Profile: React.FC = () => {
   const { user, updateUser } = useAuth();
   const navigate = useNavigate();
 
-  const [form, setForm] = useState<ProfileForm>({
-    first_name: '',
-    last_name: '',
-    education_level: '',
-    field: '',
-    objective: '',
-    preferred_language: '',
-  });
-
+  const [form, setForm] = useState<ProfileForm>(() => toForm(user));
   const [saving, setSaving] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
-  // Pré-remplir le formulaire avec les données de l'utilisateur
   useEffect(() => {
-    if (user) {
-      setForm({
-        first_name: user.first_name ?? '',
-        last_name: user.last_name ?? '',
-        education_level: user.education_level ?? '',
-        field: user.field ?? '',
-        objective: user.objective ?? '',
-        preferred_language: user.preferred_language ?? '',
-      });
-    }
+    if (user) setForm(toForm(user));
   }, [user]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-    // Effacer les messages à la modification
+  const saved = toForm(user);
+  const keys = Object.keys(form) as (keyof ProfileForm)[];
+  const isDirty = keys.some((key) => form[key] !== saved[key]);
+  const filled = keys.filter((key) => form[key].trim() !== '').length;
+  const percent = Math.round((filled / keys.length) * 100);
+
+  const setField = (name: keyof ProfileForm, value: string) => {
+    setForm((prev) => ({ ...prev, [name]: value }));
     setSuccessMsg('');
+    setErrorMsg('');
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) =>
+    setField(e.target.name as keyof ProfileForm, e.target.value);
+
+  const handleReset = () => {
+    setForm(saved);
     setErrorMsg('');
   };
 
@@ -105,9 +138,8 @@ export const Profile: React.FC = () => {
     setSuccessMsg('');
     setErrorMsg('');
 
-    // Construire le payload en excluant les chaînes vides (envoi null implicite)
     const payload: Record<string, string | null> = {};
-    (Object.keys(form) as (keyof ProfileForm)[]).forEach((key) => {
+    keys.forEach((key) => {
       payload[key] = form[key] !== '' ? form[key] : null;
     });
 
@@ -117,9 +149,7 @@ export const Profile: React.FC = () => {
         body: JSON.stringify(payload),
       });
       updateUser(updated);
-      setSuccessMsg('Profil mis à jour avec succès !');
-      // Scroll vers le haut pour afficher le message
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setSuccessMsg('Profil enregistré');
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : 'Une erreur est survenue.');
     } finally {
@@ -127,287 +157,102 @@ export const Profile: React.FC = () => {
     }
   };
 
-  // ─── Render ────────────────────────────────────────────────────────────────
+  const initial = (user?.first_name?.[0] ?? user?.email?.[0] ?? '?').toUpperCase();
+  const memberSince = user?.created_at
+    ? new Date(user.created_at).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
+    : null;
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <button type="button" onClick={() => navigate('/dashboard')}
+        className="mb-6 inline-flex items-center gap-2 text-sm text-app-muted transition hover:text-app-text">
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Tableau de bord
+      </button>
 
-      {/* ── Page Header ── */}
-      <div className="glass-card rounded-3xl p-8 border border-app-border-subtle relative overflow-hidden glow-effect">
-        <div className="absolute -right-10 -bottom-10 w-64 h-64 bg-brand-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div>
-            <button
-              onClick={() => navigate('/dashboard')}
-              className="inline-flex items-center gap-2 text-xs font-medium text-app-muted hover:text-brand-800 dark:hover:text-brand-400 transition mb-4"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" /> Retour au Dashboard
-            </button>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/30 text-brand-700 dark:text-brand-400 text-xs font-semibold mb-3">
-              <UserIcon className="w-3.5 h-3.5" /> Mon Profil
-            </div>
-            <h1 className="text-3xl font-extrabold text-app-text tracking-tight">
-              {user?.full_name || user?.email || 'Profil Utilisateur'}
-            </h1>
-            <p className="text-app-muted mt-1 text-sm">
-              Gérez vos informations personnelles et vos préférences d'entretien.
-            </p>
-          </div>
-
-          {/* Avatar initiales */}
-          <div className="flex-shrink-0 w-20 h-20 rounded-2xl bg-gradient-to-br from-brand-600 to-brand-300 flex items-center justify-center text-3xl font-extrabold text-slate-950 shadow-lg shadow-brand-500/20">
-            {(user?.first_name?.[0] ?? user?.email?.[0] ?? '?').toUpperCase()}
-          </div>
-        </div>
-      </div>
-
-      {/* ── Feedback alerts ── */}
-      {successMsg && (
-        <div className="flex items-center gap-3 px-5 py-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-sm font-medium animate-fade-in">
-          <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
-          {successMsg}
-        </div>
-      )}
-      {errorMsg && (
-        <div className="flex items-center gap-3 px-5 py-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-sm font-medium">
-          <AlertCircle className="w-5 h-5 flex-shrink-0" />
-          {errorMsg}
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-        {/* ── Left: Readonly account info ── */}
-        <div className="space-y-4">
-          <div className="glass-card rounded-2xl p-6 border border-app-border-subtle space-y-4">
-            <h3 className="text-sm font-bold text-app-text-2 uppercase tracking-widest">Compte</h3>
-            <div className="space-y-3 text-sm">
-              <div className="flex items-start gap-3">
-                <div className="p-2 bg-app-surface rounded-lg mt-0.5">
-                  <Mail className="w-4 h-4 text-brand-700 dark:text-brand-400" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs text-app-subtle mb-0.5">Adresse email</p>
-                  <p className="text-app-text font-medium truncate">{user?.email}</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <div className="p-2 bg-app-surface rounded-lg mt-0.5">
-                  <Calendar className="w-4 h-4 text-brand-700 dark:text-brand-400" />
-                </div>
-                <div>
-                  <p className="text-xs text-app-subtle mb-0.5">Membre depuis</p>
-                  <p className="text-app-text font-medium">
-                    {user?.created_at
-                      ? new Date(user.created_at).toLocaleDateString('fr-FR', {
-                          day: 'numeric',
-                          month: 'long',
-                          year: 'numeric',
-                        })
-                      : '—'}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Résumé profil actuel */}
-          <div className="glass-card rounded-2xl p-6 border border-app-border-subtle space-y-3">
-            <h3 className="text-sm font-bold text-app-text-2 uppercase tracking-widest">Résumé</h3>
-            <div className="space-y-2 text-sm">
-              {[
-                { icon: <BookOpen className="w-3.5 h-3.5" />, label: 'Niveau', value: labelFor(EDUCATION_LEVELS, user?.education_level ?? '') },
-                { icon: <Briefcase className="w-3.5 h-3.5" />, label: 'Domaine', value: user?.field },
-                { icon: <Target className="w-3.5 h-3.5" />, label: 'Objectif', value: labelFor(OBJECTIVES, user?.objective ?? '') },
-                { icon: <Globe className="w-3.5 h-3.5" />, label: 'Langue', value: labelFor(LANGUAGES, user?.preferred_language ?? '') },
-              ].map(({ icon, label, value }) => (
-                <div key={label} className="flex items-center gap-2">
-                  <span className="text-brand-700 dark:text-brand-400">{icon}</span>
-                  <span className="text-app-subtle">{label} :</span>
-                  <span className="text-app-text font-medium">
-                    {value && value !== '— Choisir un niveau —' && value !== '— Choisir un objectif —' && value !== '— Choisir une langue —'
-                      ? value
-                      : <span className="text-app-subtle italic">Non renseigné</span>}
-                  </span>
-                </div>
-              ))}
+      <header className="mb-6 flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
+        {/* Anneau de complétion du profil */}
+        <div className="shrink-0 rounded-full p-1"
+          style={{ background: `conic-gradient(#00a6ff ${percent}%, rgba(148,163,184,.25) 0)` }}>
+          <div className="rounded-full bg-app-surface p-1">
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-brand-500/15 text-3xl font-extrabold text-brand-700 dark:text-brand-300">
+              {initial}
             </div>
           </div>
         </div>
+        <div className="min-w-0 max-w-full">
+          <h1 className="truncate text-2xl font-extrabold tracking-tight text-app-text sm:text-3xl">
+            {user?.full_name || 'Mon profil'}
+          </h1>
+          <p className="break-all text-sm text-app-muted">{user?.email}</p>
+          <p className="mt-1 text-xs text-app-subtle">
+            Profil complété à {percent} %{memberSince && `, membre depuis ${memberSince}`}
+          </p>
+        </div>
+      </header>
 
-        {/* ── Right: Edit form ── */}
-        <div className="lg:col-span-2">
-          <form onSubmit={handleSubmit} className="glass-card rounded-2xl border border-app-border-subtle overflow-hidden">
-            {/* Form header */}
-            <div className="px-6 py-4 border-b border-app-border-subtle flex items-center gap-3">
-              <div className="p-2 bg-brand-500/10 rounded-lg">
-                <UserIcon className="w-5 h-5 text-brand-700 dark:text-brand-400" />
-              </div>
-              <div>
-                <h2 className="text-base font-bold text-app-text">Modifier le profil</h2>
-                <p className="text-xs text-app-subtle">Tous les champs sont optionnels</p>
-              </div>
+      <form onSubmit={handleSubmit}>
+        <div className="glass-card rounded-3xl border border-app-border">
+          <Section title="Identité" hint="Le nom affiché dans votre espace.">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <TextField label="Prénom" name="first_name" value={form.first_name}
+                onChange={handleChange} placeholder="ex : Marie" autoComplete="given-name" />
+              <TextField label="Nom" name="last_name" value={form.last_name}
+                onChange={handleChange} placeholder="ex : Dupont" autoComplete="family-name" />
             </div>
+          </Section>
 
-            <div className="p-6 space-y-6">
-              {/* Identité */}
-              <fieldset className="space-y-4">
-                <legend className="text-xs font-bold text-app-muted uppercase tracking-widest">
-                  Identité
-                </legend>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label htmlFor="first_name" className="block text-sm font-medium text-app-text-2">
-                      Prénom
-                    </label>
-                    <input
-                      id="first_name"
-                      name="first_name"
-                      type="text"
-                      value={form.first_name}
-                      onChange={handleChange}
-                      placeholder="ex : Marie"
-                      className="w-full px-4 py-2.5 rounded-xl bg-app-surface-2 border border-app-border text-app-text placeholder-app-subtle text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label htmlFor="last_name" className="block text-sm font-medium text-app-text-2">
-                      Nom
-                    </label>
-                    <input
-                      id="last_name"
-                      name="last_name"
-                      type="text"
-                      value={form.last_name}
-                      onChange={handleChange}
-                      placeholder="ex : Dupont"
-                      className="w-full px-4 py-2.5 rounded-xl bg-app-surface-2 border border-app-border text-app-text placeholder-app-subtle text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition"
-                    />
-                  </div>
-                </div>
-              </fieldset>
+          <Section title="Parcours" hint="Votre niveau et votre filière.">
+            <Chips label="Niveau d'études" options={EDUCATION_LEVELS}
+              value={form.education_level} onSelect={(v) => setField('education_level', v)} />
+            <TextField label="Domaine / Filière" name="field" value={form.field}
+              onChange={handleChange} placeholder="ex : Informatique, Finance, Droit…" />
+          </Section>
 
-              {/* Parcours */}
-              <fieldset className="space-y-4">
-                <legend className="text-xs font-bold text-app-muted uppercase tracking-widest">
-                  Parcours
-                </legend>
-                <div className="space-y-1.5">
-                  <label htmlFor="education_level" className="block text-sm font-medium text-app-text-2">
-                    <BookOpen className="inline w-4 h-4 mr-1.5 text-brand-700 dark:text-brand-400" />
-                    Niveau d'études
-                  </label>
-                  <select
-                    id="education_level"
-                    name="education_level"
-                    value={form.education_level}
-                    onChange={handleChange}
-                    className="w-full px-4 py-2.5 rounded-xl bg-app-surface-2 border border-app-border text-app-text text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition appearance-none cursor-pointer"
-                  >
-                    {EDUCATION_LEVELS.map((opt) => (
-                      <option key={opt.value} value={opt.value} className="bg-app-input">
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="space-y-1.5">
-                  <label htmlFor="field" className="block text-sm font-medium text-app-text-2">
-                    <Briefcase className="inline w-4 h-4 mr-1.5 text-brand-700 dark:text-brand-400" />
-                    Domaine / Filière
-                  </label>
-                  <input
-                    id="field"
-                    name="field"
-                    type="text"
-                    value={form.field}
-                    onChange={handleChange}
-                    placeholder="ex : Informatique, Finance, Droit…"
-                    className="w-full px-4 py-2.5 rounded-xl bg-app-surface-2 border border-app-border text-app-text placeholder-app-subtle text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition"
-                  />
-                </div>
-              </fieldset>
+          <Section title="Entretien" hint="Ce que vous préparez, et dans quelle langue.">
+            <Chips label="Objectif" options={OBJECTIVES}
+              value={form.objective} onSelect={(v) => setField('objective', v)} />
+            <Chips label="Langue préférée" options={LANGUAGES}
+              value={form.preferred_language} onSelect={(v) => setField('preferred_language', v)} />
+          </Section>
+        </div>
 
-              {/* Préférences */}
-              <fieldset className="space-y-4">
-                <legend className="text-xs font-bold text-app-muted uppercase tracking-widest">
-                  Préférences d'entretien
-                </legend>
-                <div className="space-y-1.5">
-                  <label htmlFor="objective" className="block text-sm font-medium text-app-text-2">
-                    <Target className="inline w-4 h-4 mr-1.5 text-brand-700 dark:text-brand-400" />
-                    Objectif
-                  </label>
-                  <select
-                    id="objective"
-                    name="objective"
-                    value={form.objective}
-                    onChange={handleChange}
-                    className="w-full px-4 py-2.5 rounded-xl bg-app-surface-2 border border-app-border text-app-text text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition appearance-none cursor-pointer"
-                  >
-                    {OBJECTIVES.map((opt) => (
-                      <option key={opt.value} value={opt.value} className="bg-app-input">
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="space-y-1.5">
-                  <label htmlFor="preferred_language" className="block text-sm font-medium text-app-text-2">
-                    <Globe className="inline w-4 h-4 mr-1.5 text-brand-700 dark:text-brand-400" />
-                    Langue préférée
-                  </label>
-                  <select
-                    id="preferred_language"
-                    name="preferred_language"
-                    value={form.preferred_language}
-                    onChange={handleChange}
-                    className="w-full px-4 py-2.5 rounded-xl bg-app-surface-2 border border-app-border text-app-text text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition appearance-none cursor-pointer"
-                  >
-                    {LANGUAGES.map((opt) => (
-                      <option key={opt.value} value={opt.value} className="bg-app-input">
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </fieldset>
-            </div>
-
-            {/* Form footer / submit */}
-            <div className="px-6 py-4 border-t border-app-border-subtle flex items-center justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => navigate('/dashboard')}
-                className="px-5 py-2.5 rounded-xl text-sm font-medium text-app-muted hover:text-app-text hover:bg-app-hover transition"
-              >
+        {/* Barre d'enregistrement toujours visible */}
+        <div className="sticky bottom-3 z-10 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-app-border bg-app-surface p-3 shadow-lg">
+          <div aria-live="polite" className="min-w-0 px-2 text-sm">
+            {errorMsg ? (
+              <span className="flex items-center gap-2 text-red-600 dark:text-red-400">
+                <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" /> {errorMsg}
+              </span>
+            ) : successMsg ? (
+              <span className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" /> {successMsg}
+              </span>
+            ) : (
+              <span className="text-app-subtle">
+                {isDirty ? 'Modifications non enregistrées' : 'Aucune modification'}
+              </span>
+            )}
+          </div>
+          <div className="ml-auto flex items-center gap-2">
+            {isDirty && (
+              <button type="button" onClick={handleReset} disabled={saving}
+                className="rounded-xl px-4 py-2.5 text-sm font-medium text-app-muted hover:bg-app-hover hover:text-app-text">
                 Annuler
               </button>
-              <button
-                id="save-profile-btn"
-                type="submit"
-                disabled={saving}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-slate-950 bg-gradient-to-r from-brand-600 to-brand-300 hover:from-brand-500 hover:to-brand-400 disabled:opacity-60 disabled:cursor-not-allowed shadow-md hover:shadow-brand-500/25 transition-all"
-              >
-                {saving ? (
-                  <>
-                    <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-                    </svg>
-                    Enregistrement…
-                  </>
-                ) : (
-                  <>
-                    <Save className="w-4 h-4" />
-                    Enregistrer
-                  </>
-                )}
-              </button>
-            </div>
-          </form>
+            )}
+            <button id="save-profile-btn" type="submit" disabled={saving || !isDirty}
+              className="inline-flex items-center gap-2 rounded-xl bg-brand-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-brand-400 disabled:cursor-not-allowed disabled:opacity-50">
+              {saving ? (
+                <CoachLoader size={14} label="Enregistrement…" />
+              ) : (
+                <>
+                  <Save className="h-4 w-4" aria-hidden="true" /> Enregistrer
+                </>
+              )}
+            </button>
+          </div>
         </div>
-      </div>
+      </form>
     </div>
   );
 };
