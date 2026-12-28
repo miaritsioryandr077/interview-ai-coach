@@ -2,43 +2,28 @@ import React, { useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigationType } from 'react-router-dom';
 import { LayoutGroup, MotionConfig, motion } from 'framer-motion';
 import {
-  BookOpen,
-  Clock,
-  FileText,
-  LayoutDashboard,
-  MessageSquare,
-  TrendingUp,
-  User as UserIcon,
-  X,
+  BookOpen, Clock, FileText, LayoutDashboard, TrendingUp,
+  User as UserIcon, X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { RobotIcon } from './RobotIcon';
 
 interface BrandProps {
   onClick?: () => void;
 }
 
 export const Brand: React.FC<BrandProps> = ({ onClick }) => (
-  <Link
-    to="/dashboard"
-    onClick={onClick}
-    className="flex min-w-0 items-center"
-  >
-    <img
-      src="/logoclair.png"
-      alt="InterviewAI Coach"
-      className="h-11 w-auto max-w-full object-contain dark:hidden"
-    />
-    <img
-      src="/logosombre.png"
-      alt="InterviewAI Coach"
-      className="hidden h-11 w-auto max-w-full object-contain dark:block"
-    />
+  <Link to="/dashboard" onClick={onClick} className="flex min-w-0 items-center">
+    <img src="/logoclair.png" alt="InterviewAI Coach"
+      className="h-11 w-auto max-w-full object-contain dark:hidden" />
+    <img src="/logosombre.png" alt="InterviewAI Coach"
+      className="hidden h-11 w-auto max-w-full object-contain dark:block" />
   </Link>
 );
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
-  { to: '/coach', label: 'Coach Léo', icon: MessageSquare },
+  { to: '/coach', label: 'Coach', icon: RobotIcon },
   { to: '/preparations', label: 'Préparations', icon: BookOpen },
   { to: '/documents', label: 'Documents', icon: FileText },
   { to: '/history', label: 'Historique', icon: Clock },
@@ -56,12 +41,8 @@ const getDirectSection = (pathname: string): string | null => {
 
 /** Section logique par défaut des pages de détail sans entrée dédiée au menu. */
 const getFallbackSection = (pathname: string): string | null => {
-  if (pathname === '/sessions' || pathname.startsWith('/sessions/')) {
-    return '/history';
-  }
-  if (pathname === '/interview' || pathname.startsWith('/interview/')) {
-    return '/preparations';
-  }
+  if (pathname === '/sessions' || pathname.startsWith('/sessions/')) return '/history';
+  if (pathname === '/interview' || pathname.startsWith('/interview/')) return '/preparations';
   return null;
 };
 
@@ -86,14 +67,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
   const lastDirectSectionRef = useRef<string | null>(directSection);
 
   useEffect(() => {
-    if (directSection) {
-      lastDirectSectionRef.current = directSection;
-    }
+    if (directSection) lastDirectSectionRef.current = directSection;
   }, [directSection]);
 
-  // Sur une page de détail ouverte depuis une section, on conserve la section
-  // d'origine. Sur un accès direct (rechargement, retour navigateur), on
-  // retombe sur la section logique de la page.
+  // Sur une page de détail, on conserve la section d'origine. Sur un accès
+  // direct (rechargement, retour navigateur), on retombe sur la section logique.
   const fallbackSection = getFallbackSection(location.pathname);
   const activeSection =
     directSection ??
@@ -126,12 +104,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
       >
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-app-border px-5">
           <Brand onClick={onClose} />
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fermer la navigation"
-            className="ml-2 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-app-muted transition hover:bg-app-hover hover:text-app-text lg:hidden"
-          >
+          <button type="button" onClick={onClose} aria-label="Fermer la navigation"
+            className="ml-2 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-app-muted transition hover:bg-app-hover hover:text-app-text lg:hidden">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -144,41 +118,32 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
               <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-app-subtle">
                 Espace de travail
               </p>
-{NAV_ITEMS.map(({ to, label, icon: Icon }) => {
-  const isActive = activeSection === to;
-  return (
-    <Link
-      key={to}
-      to={to}
-      onClick={onClose}
-      aria-current={isActive ? 'page' : undefined}
-      className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-brand-500 ${
-        isActive
-          ? 'font-semibold text-brand-700 dark:text-brand-300'
-          : 'font-medium text-app-muted hover:bg-app-hover hover:text-app-text'
-      }`}
-    >
-      {isActive && (
-        <motion.span
-          layoutId="active-pill"
-          aria-hidden="true"
-          className="absolute inset-0 bg-brand-500/15 dark:bg-brand-500/20"
-          style={{ borderRadius: 12 }}
-          transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-        />
-      )}
-      <Icon
-        aria-hidden="true"
-        className={`relative z-10 h-[18px] w-[18px] shrink-0 transition-colors ${
-          isActive
-            ? 'text-brand-700 dark:text-brand-300'
-            : 'text-app-subtle group-hover:text-app-text-2'
-        }`}
-      />
-      <span className="relative z-10">{label}</span>
-    </Link>
-  );
-})}
+              {NAV_ITEMS.map(({ to, label, icon: Icon }) => {
+                const isActive = activeSection === to;
+                return (
+                  <Link key={to} to={to} onClick={onClose}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-brand-500 ${
+                      isActive
+                        ? 'font-semibold text-brand-700 dark:text-brand-300'
+                        : 'font-medium text-app-muted hover:bg-app-hover hover:text-app-text'
+                    }`}>
+                    {isActive && (
+                      <motion.span layoutId="active-pill" aria-hidden="true"
+                        className="absolute inset-0 bg-brand-500/15 dark:bg-brand-500/20"
+                        style={{ borderRadius: 12 }}
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }} />
+                    )}
+                    <Icon aria-hidden="true"
+                      className={`relative z-10 h-[18px] w-[18px] shrink-0 transition-colors ${
+                        isActive
+                          ? 'text-brand-700 dark:text-brand-300'
+                          : 'text-app-subtle group-hover:text-app-text-2'
+                      }`} />
+                    <span className="relative z-10">{label}</span>
+                  </Link>
+                );
+              })}
             </motion.nav>
           </LayoutGroup>
         </MotionConfig>
@@ -189,15 +154,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
               {getInitials(displayName)}
             </span>
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-app-text">
-                {displayName}
-              </p>
+              <p className="truncate text-sm font-medium text-app-text">{displayName}</p>
               <p className="truncate text-xs text-app-subtle">{user?.email}</p>
             </div>
           </div>
-          <p className="mt-3 px-1 text-[11px] text-app-subtle">
-            InterviewAI Coach · v1.0
-          </p>
+          <p className="mt-3 px-1 text-[11px] text-app-subtle">InterviewAI Coach · v1.0</p>
         </div>
       </aside>
     </>

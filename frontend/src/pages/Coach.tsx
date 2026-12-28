@@ -1,15 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AlertCircle,
-  FileText,
-  Loader2,
-  MessageSquare,
-  Plus,
-  RefreshCw,
-  Send,
-  Sparkles,
-  Trash2,
+  AlertCircle, ArrowUp, FileText, MessageSquare, Plus, RefreshCw, Trash2,
 } from 'lucide-react';
+import { RobotIcon } from '../components/RobotIcon';
+import { CoachLoader } from '../components/CoachLoader';
 import { chatService } from '../services/chatService';
 import { ChatMessage, ChatSource, Conversation } from '../types/chat';
 
@@ -21,26 +15,15 @@ const SUGGESTIONS = [
   'Quelles questions d’entretien pourrais-je préparer sur mes points forts ?',
 ];
 
-const getErrorMessage = (err: unknown, fallback: string): string => {
-  if (err instanceof Error && err.message) return err.message;
-  return fallback;
-};
+const getErrorMessage = (err: unknown, fallback: string): string =>
+  err instanceof Error && err.message ? err.message : fallback;
 
 const formatConversationDate = (value: string): string => {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
-  const today = new Date();
-  const sameDay = date.toDateString() === today.toDateString();
-  if (sameDay) {
-    return date.toLocaleTimeString('fr-FR', {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  }
-  return date.toLocaleDateString('fr-FR', {
-    day: '2-digit',
-    month: 'short',
-  });
+  return date.toDateString() === new Date().toDateString()
+    ? date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+    : date.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
 };
 
 const formatDocumentType = (value: string): string => {
@@ -49,82 +32,57 @@ const formatDocumentType = (value: string): string => {
   return value || 'Document';
 };
 
-const AssistantAvatar: React.FC<{ className?: string }> = ({
+const AssistantAvatar: React.FC<{ className?: string; icon?: string }> = ({
   className = 'h-8 w-8',
+  icon = 'h-5 w-5',
 }) => (
-  <span
-    className={`flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-600 to-brand-300 text-slate-950 ${className}`}
-    aria-hidden="true"
-  >
-    <Sparkles className="h-4 w-4" />
+  <span aria-hidden="true"
+    className={`flex shrink-0 items-center justify-center rounded-full bg-brand-500/15 text-brand-700 dark:text-brand-300 ${className}`}>
+    <RobotIcon className={icon} />
   </span>
 );
 
 const SourceList: React.FC<{ sources: ChatSource[] }> = ({ sources }) => (
-  <div className="mt-2 space-y-1.5">
-    <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-app-subtle">
+  <details className="mt-2">
+    <summary className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-app-border px-3 py-1 text-xs text-app-muted hover:bg-app-hover">
       <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-      Sources
-    </p>
-    <ul className="space-y-1.5">
+      {sources.length} source{sources.length > 1 ? 's' : ''}
+    </summary>
+    <ul className="mt-2 space-y-1.5">
       {sources.map((source, index) => (
-        <li
-          key={`${source.document_id}-${index}`}
-          className="rounded-xl border border-app-border bg-app-surface px-3 py-2"
-        >
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span
-              className="max-w-full truncate text-xs font-semibold text-app-text"
-              title={source.filename}
-            >
-              {source.filename}
-            </span>
-            <span className="rounded-full bg-brand-500/15 px-2 py-0.5 text-[10px] font-medium text-brand-700 dark:text-brand-300">
+        <li key={`${source.document_id}-${index}`}
+          className="rounded-xl border border-app-border bg-app-surface px-3 py-2">
+          <p className="truncate text-xs font-semibold text-app-text" title={source.filename}>
+            {source.filename}
+            <span className="ml-2 font-normal text-brand-700 dark:text-brand-300">
               {formatDocumentType(source.document_type)}
             </span>
-          </div>
-          <p
-            className="mt-1 line-clamp-3 break-words text-xs leading-relaxed text-app-muted"
-            title={source.excerpt}
-          >
+          </p>
+          <p className="mt-1 line-clamp-3 break-words text-xs leading-relaxed text-app-muted"
+            title={source.excerpt}>
             {source.excerpt}
           </p>
         </li>
       ))}
     </ul>
-  </div>
+  </details>
 );
 
 const MessageBubble: React.FC<{ message: ChatMessage }> = ({ message }) => {
   const isUser = message.role === 'user';
   return (
-    <div
-      className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
-      data-role={message.role}
-    >
-      <div
-        className={`flex max-w-[92%] items-start gap-2.5 sm:max-w-[84%] ${
-          isUser ? 'flex-row-reverse' : ''
-        }`}
-      >
-        {!isUser && <AssistantAvatar className="mt-0.5 h-8 w-8" />}
-        <div className="min-w-0">
-          <div
-            className={`rounded-2xl px-4 py-2.5 text-sm ${
-              isUser
-                ? 'rounded-tr-sm border border-brand-500/30 bg-brand-600/20 text-app-text'
-                : 'rounded-tl-sm border border-app-border bg-app-surface-2 text-app-text'
-            }`}
-          >
-            {/* Rendu strictement textuel : aucun HTML brut du modèle n'est interprété. */}
-            <p className="whitespace-pre-wrap break-words leading-relaxed">
-              {message.content}
-            </p>
-          </div>
-          {!isUser && message.sources && message.sources.length > 0 && (
-            <SourceList sources={message.sources} />
-          )}
-        </div>
+    <div className={`flex gap-3 ${isUser ? 'justify-end' : ''}`} data-role={message.role}>
+      {!isUser && <AssistantAvatar />}
+      <div className={`min-w-0 ${isUser ? 'max-w-[85%] sm:max-w-[75%]' : 'flex-1'}`}>
+        {/* Rendu strictement textuel : aucun HTML brut du modèle n'est interprété. */}
+        <p className={`whitespace-pre-wrap break-words text-[15px] leading-7 text-app-text ${
+          isUser ? 'rounded-3xl rounded-br-md bg-brand-500/15 px-4 py-2.5' : 'pt-0.5'
+        }`}>
+          {message.content}
+        </p>
+        {!isUser && message.sources && message.sources.length > 0 && (
+          <SourceList sources={message.sources} />
+        )}
       </div>
     </div>
   );
@@ -135,9 +93,7 @@ export const Coach: React.FC = () => {
   const [activeId, setActiveId] = useState<number | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loadingConversations, setLoadingConversations] = useState(true);
-  const [conversationsError, setConversationsError] = useState<string | null>(
-    null,
-  );
+  const [conversationsError, setConversationsError] = useState<string | null>(null);
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [messagesError, setMessagesError] = useState<string | null>(null);
   const [input, setInput] = useState('');
@@ -161,9 +117,7 @@ export const Coach: React.FC = () => {
         setActiveId((current) => current ?? items[0].id);
       }
     } catch (err) {
-      setConversationsError(
-        getErrorMessage(err, 'Impossible de charger vos conversations.'),
-      );
+      setConversationsError(getErrorMessage(err, 'Impossible de charger vos conversations.'));
     } finally {
       setLoadingConversations(false);
     }
@@ -184,13 +138,9 @@ export const Coach: React.FC = () => {
     } catch (err) {
       if (messageRequestRef.current !== requestId) return;
       setMessages([]);
-      setMessagesError(
-        getErrorMessage(err, 'Impossible de charger les messages.'),
-      );
+      setMessagesError(getErrorMessage(err, 'Impossible de charger les messages.'));
     } finally {
-      if (messageRequestRef.current === requestId) {
-        setLoadingMessages(false);
-      }
+      if (messageRequestRef.current === requestId) setLoadingMessages(false);
     }
   }, []);
 
@@ -202,8 +152,7 @@ export const Coach: React.FC = () => {
       setLoadingMessages(false);
       return;
     }
-    // Une conversation créée à l'envoi d'un premier message n'a pas besoin
-    // d'être rechargée : le message optimiste et la réponse sont déjà à jour.
+    // Conversation créée à l'envoi du premier message : déjà à jour.
     if (skipNextLoadRef.current === activeId) {
       skipNextLoadRef.current = null;
       setMessagesError(null);
@@ -214,24 +163,33 @@ export const Coach: React.FC = () => {
   }, [activeId, loadMessages]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'nearest',
-    });
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [messages, sending]);
+
+  // La zone de saisie grandit avec le texte.
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, [input]);
 
   const activeConversation = useMemo(
     () => conversations.find((item) => item.id === activeId) ?? null,
     [conversations, activeId],
   );
 
-  const handleNewConversation = () => {
-    if (sending) return;
+  const resetThread = () => {
     messageRequestRef.current += 1;
-    skipNextLoadRef.current = null;
     setActiveId(null);
     setMessages([]);
     setMessagesError(null);
+  };
+
+  const handleNewConversation = () => {
+    if (sending) return;
+    skipNextLoadRef.current = null;
+    resetThread();
     setSendError(null);
     setInput('');
     setShowListMobile(false);
@@ -240,215 +198,120 @@ export const Coach: React.FC = () => {
 
   const handleSelectConversation = (conversationId: number) => {
     if (sending) return;
-    if (conversationId === activeId) {
-      setShowListMobile(false);
-      return;
-    }
+    setShowListMobile(false);
+    if (conversationId === activeId) return;
     setSendError(null);
     setActiveId(conversationId);
-    setShowListMobile(false);
   };
 
-  const handleDeleteConversation = async (
-    conversationId: number,
-    event: React.MouseEvent<HTMLButtonElement>,
-  ) => {
-    event.stopPropagation();
+  const handleDeleteConversation = async (conversationId: number) => {
     if (sending || deletingId !== null) return;
-    if (
-      !window.confirm(
-        'Supprimer cette conversation et tous ses messages ?',
-      )
-    ) {
-      return;
-    }
+    if (!window.confirm('Supprimer cette conversation et tous ses messages ?')) return;
     setDeletingId(conversationId);
     setConversationsError(null);
     try {
       await chatService.deleteConversation(conversationId);
-      setConversations((prev) =>
-        prev.filter((item) => item.id !== conversationId),
-      );
+      setConversations((prev) => prev.filter((item) => item.id !== conversationId));
       if (activeId === conversationId) {
-        messageRequestRef.current += 1;
-        setActiveId(null);
-        setMessages([]);
-        setMessagesError(null);
+        resetThread();
         setSendError(null);
       }
     } catch (err) {
-      setConversationsError(
-        getErrorMessage(err, 'Impossible de supprimer la conversation.'),
-      );
+      setConversationsError(getErrorMessage(err, 'Impossible de supprimer la conversation.'));
     } finally {
       setDeletingId(null);
     }
   };
 
+  const composerDisabled =
+    sending || loadingConversations || loadingMessages || messagesError !== null;
+
   const sendContent = async (raw: string) => {
     const content = raw.trim();
-    if (
-      !content ||
-      sending ||
-      loadingConversations ||
-      loadingMessages ||
-      messagesError !== null
-    ) {
-      return;
-    }
+    if (!content || composerDisabled) return;
     if (content.length > MAX_MESSAGE_LENGTH) {
-      setSendError(
-        `Le message ne peut pas dépasser ${MAX_MESSAGE_LENGTH} caractères.`,
-      );
+      setSendError(`Le message ne peut pas dépasser ${MAX_MESSAGE_LENGTH} caractères.`);
       return;
     }
 
     setSending(true);
     setSendError(null);
     const tempId = -Date.now() - Math.floor(Math.random() * 1000);
-    const optimisticMessage: ChatMessage = {
-      id: tempId,
-      role: 'user',
-      content,
-      sources: [],
-      created_at: new Date().toISOString(),
-    };
-    setMessages((prev) => [...prev, optimisticMessage]);
+    setMessages((prev) => [
+      ...prev,
+      { id: tempId, role: 'user', content, sources: [], created_at: new Date().toISOString() },
+    ]);
     setInput('');
 
     let conversationId = activeId;
-    let createdConversationId: number | null = null;
+    let createdId: number | null = null;
 
     try {
       if (conversationId === null) {
         const created = await chatService.createConversation();
-        createdConversationId = created.id;
+        createdId = created.id;
         conversationId = created.id;
         skipNextLoadRef.current = created.id;
         setConversations((prev) => [created, ...prev]);
         setActiveId(created.id);
       }
-
-      const assistantMessage = await chatService.sendMessage(
-        conversationId,
-        content,
-      );
-      setMessages((prev) => [...prev, assistantMessage]);
-
+      const reply = await chatService.sendMessage(conversationId, content);
+      setMessages((prev) => [...prev, reply]);
       try {
-        const items = await chatService.listConversations();
-        setConversations(items);
+        setConversations(await chatService.listConversations());
       } catch {
-        // La liste locale reste utilisable même si le rafraîchissement échoue.
+        // La liste locale reste utilisable.
       }
     } catch (err) {
       setMessages((prev) => prev.filter((item) => item.id !== tempId));
       setInput(content);
       setSendError(
-        getErrorMessage(
-          err,
-          "Léo n'a pas pu répondre pour le moment. Veuillez réessayer.",
-        ),
+        getErrorMessage(err, "Léo n'a pas pu répondre pour le moment. Veuillez réessayer."),
       );
-
-      if (createdConversationId !== null) {
+      if (createdId !== null) {
         // Échec du premier message : ne pas laisser de conversation vide.
         try {
-          await chatService.deleteConversation(createdConversationId);
+          await chatService.deleteConversation(createdId);
         } catch {
           // Suppression best-effort.
         }
-        setConversations((prev) =>
-          prev.filter((item) => item.id !== createdConversationId),
-        );
+        setConversations((prev) => prev.filter((item) => item.id !== createdId));
         skipNextLoadRef.current = null;
-        setActiveId(null);
-        messageRequestRef.current += 1;
-        setMessages([]);
+        resetThread();
       }
     } finally {
       setSending(false);
     }
   };
 
-  const handleTextareaKeyDown = (
-    event: React.KeyboardEvent<HTMLTextAreaElement>,
-  ) => {
-    if (event.key === 'Enter' && !event.shiftKey) {
-      if (event.nativeEvent.isComposing) return;
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
       void sendContent(input);
     }
   };
 
-  const composerDisabled =
-    sending ||
-    loadingConversations ||
-    loadingMessages ||
-    messagesError !== null;
-  const sendDisabled =
-    composerDisabled || !input.trim() || input.length > MAX_MESSAGE_LENGTH;
   const showEmptyThread =
     !loadingMessages && messagesError === null && messages.length === 0 && !sending;
 
   return (
-    <div className="mx-auto flex h-[calc(100dvh-4rem)] max-w-7xl flex-col px-3 py-4 sm:px-6 lg:px-8">
-      <div className="mb-3 flex shrink-0 flex-wrap items-end justify-between gap-2 sm:mb-4">
-        <div>
-          <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-app-text sm:text-3xl">
-            <MessageSquare
-              className="h-7 w-7 text-brand-700 dark:text-brand-400"
-              aria-hidden="true"
-            />
-            Coach Léo
-          </h1>
-          <p className="mt-1 text-sm text-app-muted">
-            Votre coach d'entretien IA, appuyé sur vos CV et offres.
-          </p>
-        </div>
-        <p className="max-w-md text-xs leading-relaxed text-app-subtle sm:text-right">
-          Vos documents (CV, offres) et vos messages sont envoyés à un
-          fournisseur d'IA pour générer les réponses de Léo.
-        </p>
-      </div>
-
-      <div className="glass-card flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-app-border lg:flex-row">
-        <aside
-          aria-label="Conversations"
-          className={`${
-            showListMobile ? 'flex' : 'hidden'
-          } max-h-[45%] min-h-0 shrink-0 flex-col border-b border-app-border lg:flex lg:max-h-none lg:w-72 lg:border-b-0 lg:border-r`}
-        >
-          <div className="flex shrink-0 items-center justify-between gap-2 px-3 py-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-app-subtle">
-              Conversations
-            </h2>
-            <button
-              type="button"
-              onClick={handleNewConversation}
-              disabled={sending}
-              className="inline-flex items-center gap-1 rounded-lg bg-brand-600/15 px-2.5 py-1.5 text-xs font-semibold text-brand-700 transition hover:bg-brand-600/25 disabled:cursor-not-allowed disabled:opacity-50 dark:text-brand-300"
-            >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              Nouvelle
+    <div className="mx-auto flex h-[calc(100dvh-4rem)] max-w-7xl flex-col px-3 py-3 sm:px-6">
+      <div className="glass-card flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-app-border lg:flex-row">
+        <aside aria-label="Conversations"
+          className={`${showListMobile ? 'flex' : 'hidden'} max-h-[45%] min-h-0 shrink-0 flex-col border-b border-app-border bg-app-surface-2 lg:flex lg:max-h-none lg:w-72 lg:border-b-0 lg:border-r`}>
+          <div className="shrink-0 p-3">
+            <button type="button" onClick={handleNewConversation} disabled={sending}
+              className="flex w-full items-center justify-center gap-2 rounded-full border border-app-border bg-app-surface py-2.5 text-sm font-semibold text-app-text transition hover:border-brand-500/50 disabled:opacity-50">
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Nouvelle conversation
             </button>
           </div>
 
           {conversationsError && (
-            <div className="mx-3 mb-2 flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-2.5 py-2 text-xs text-red-600 dark:text-red-400">
-              <AlertCircle
-                className="mt-0.5 h-3.5 w-3.5 shrink-0"
-                aria-hidden="true"
-              />
-              <p className="min-w-0 flex-1 break-words">
-                {conversationsError}
-              </p>
-              <button
-                type="button"
-                onClick={() => void loadConversations(true)}
-                disabled={loadingConversations}
-                className="shrink-0 rounded px-1.5 py-0.5 font-medium underline underline-offset-2 transition hover:bg-red-500/10 disabled:opacity-50"
-              >
+            <div role="alert" className="mx-3 mb-2 rounded-lg bg-red-500/10 px-3 py-2 text-xs text-red-600 dark:text-red-400">
+              <p className="break-words">{conversationsError}</p>
+              <button type="button" onClick={() => void loadConversations(true)}
+                disabled={loadingConversations} className="mt-1 font-semibold underline">
                 Réessayer
               </button>
             </div>
@@ -456,63 +319,42 @@ export const Coach: React.FC = () => {
 
           <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
             {loadingConversations && conversations.length === 0 ? (
-              <div className="flex items-center justify-center gap-2 py-8 text-xs text-app-muted">
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Chargement des conversations…
+              <div className="flex justify-center py-8">
+                <CoachLoader size={14} />
               </div>
             ) : conversations.length === 0 ? (
-              <p className="px-3 py-6 text-xs leading-relaxed text-app-muted">
+              <p className="px-3 py-6 text-center text-xs text-app-muted">
                 {conversationsError
-                  ? 'Réessayez le chargement pour retrouver vos conversations.'
-                  : "Aucune conversation pour l'instant. Posez votre première question à Léo."}
+                  ? 'Réessayez pour retrouver vos conversations.'
+                  : 'Vos conversations apparaîtront ici.'}
               </p>
             ) : (
-              <ul className="space-y-1">
+              <ul className="space-y-0.5">
                 {conversations.map((conversation) => {
                   const isActive = conversation.id === activeId;
                   return (
-                    <li
-                      key={conversation.id}
-                      className={`group flex items-center gap-1 rounded-xl border transition ${
-                        isActive
-                          ? 'border-brand-500/30 bg-brand-500/15 text-brand-700 dark:text-brand-300'
-                          : 'border-transparent text-app-text-2 hover:bg-app-hover hover:text-app-text'
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleSelectConversation(conversation.id)
-                        }
-                        disabled={sending}
+                    <li key={conversation.id}
+                      className={`group flex items-center rounded-xl transition ${
+                        isActive ? 'bg-brand-500/15' : 'hover:bg-app-hover'
+                      }`}>
+                      <button type="button" disabled={sending}
+                        onClick={() => handleSelectConversation(conversation.id)}
                         aria-current={isActive ? 'true' : undefined}
-                        className="flex min-w-0 flex-1 flex-col px-3 py-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:cursor-not-allowed disabled:opacity-60"
-                      >
-                        <span className="truncate text-sm font-medium">
+                        className="flex min-w-0 flex-1 flex-col rounded-xl px-3 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-60">
+                        <span className="truncate text-sm font-medium text-app-text">
                           {conversation.title}
                         </span>
-                        <span className="mt-0.5 text-[11px] text-app-subtle">
+                        <span className="text-[11px] text-app-subtle">
                           {formatConversationDate(conversation.updated_at)}
                         </span>
                       </button>
-                      <button
-                        type="button"
-                        onClick={(event) =>
-                          void handleDeleteConversation(
-                            conversation.id,
-                            event,
-                          )
-                        }
-                        disabled={sending || deletingId === conversation.id}
+                      <button type="button" title="Supprimer"
+                        onClick={() => void handleDeleteConversation(conversation.id)}
+                        disabled={sending || deletingId !== null}
                         aria-label={`Supprimer la conversation ${conversation.title}`}
-                        title="Supprimer"
-                        className="mr-2 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-app-subtle transition hover:bg-red-500/10 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:text-red-400"
-                      >
+                        className="mr-1 inline-flex h-8 w-9 items-center justify-center rounded-lg text-app-subtle hover:bg-red-500/10 hover:text-red-600 focus:opacity-100 lg:opacity-0 lg:group-hover:opacity-100">
                         {deletingId === conversation.id ? (
-                          <Loader2
-                            className="h-3.5 w-3.5 animate-spin"
-                            aria-hidden="true"
-                          />
+                          <CoachLoader size={9} />
                         ) : (
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         )}
@@ -525,176 +367,102 @@ export const Coach: React.FC = () => {
           </div>
         </aside>
 
-        <section
-          aria-label="Conversation avec Léo"
-          className="flex min-h-0 min-w-0 flex-1 flex-col"
-        >
-          <header className="flex h-14 shrink-0 items-center gap-2 border-b border-app-border px-3 sm:px-5">
-            <button
-              type="button"
-              onClick={() => setShowListMobile((prev) => !prev)}
-              aria-label="Afficher ou masquer les conversations"
-              aria-expanded={showListMobile}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-app-border bg-app-surface px-2.5 text-xs font-medium text-app-text-2 transition hover:bg-app-hover lg:hidden"
-            >
-              <MessageSquare className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Conversations</span>
-            </button>
+        <section aria-label="Conversation avec Léo" className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <header className="flex h-16 shrink-0 items-center gap-3 border-b border-app-border px-4">
+            <AssistantAvatar className="h-10 w-10" icon="h-6 w-6" />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-app-text">
-                {activeConversation?.title ?? 'Nouvelle conversation'}
+              <h1 className="text-base font-bold text-app-text">Coach</h1>
+              <p className="truncate text-xs text-app-subtle">
+                {activeConversation?.title ?? 'Léo, votre coach d’entretien'}
               </p>
-              <p className="text-[11px] text-app-subtle">Léo · Coach IA</p>
             </div>
-            <button
-              type="button"
-              onClick={handleNewConversation}
-              disabled={sending}
+            <button type="button" onClick={() => setShowListMobile((prev) => !prev)}
+              aria-label="Afficher ou masquer les conversations" aria-expanded={showListMobile}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-app-border text-app-text-2 hover:bg-app-hover lg:hidden">
+              <MessageSquare className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button type="button" onClick={handleNewConversation} disabled={sending}
               aria-label="Nouvelle conversation"
-              title="Nouvelle conversation"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-app-border bg-app-surface text-app-text-2 transition hover:bg-app-hover disabled:cursor-not-allowed disabled:opacity-50 lg:hidden"
-            >
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-app-border text-app-text-2 hover:bg-app-hover disabled:opacity-50 lg:hidden">
               <Plus className="h-4 w-4" aria-hidden="true" />
             </button>
           </header>
 
-          <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-5">
-            {loadingMessages ? (
-              <div className="flex h-full items-center justify-center gap-2 text-sm text-app-muted">
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Chargement des messages…
-              </div>
-            ) : messagesError ? (
-              <div className="flex h-full flex-col items-center justify-center px-4 text-center">
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-red-500/10 text-red-600 dark:text-red-400">
-                  <AlertCircle className="h-6 w-6" aria-hidden="true" />
-                </span>
-                <p className="mt-3 text-sm font-semibold text-app-text">
-                  Impossible de charger cette conversation
-                </p>
-                <p className="mt-1 max-w-md text-xs text-app-muted">
-                  {messagesError}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (activeId !== null) void loadMessages(activeId);
-                  }}
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-app-border bg-app-surface px-3 py-2 text-xs font-semibold text-app-text transition hover:bg-app-hover"
-                >
-                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                  Réessayer
-                </button>
-              </div>
-            ) : showEmptyThread ? (
-              <div className="flex min-h-full flex-col items-center justify-center px-2 py-6 text-center sm:px-6">
-                <AssistantAvatar className="h-14 w-14" />
-                <h2 className="mt-3 text-xl font-bold text-app-text">
-                  Bonjour, je suis Léo
-                </h2>
-                <p className="mt-2 max-w-xl text-sm leading-relaxed text-app-muted">
-                  Posez-moi vos questions sur votre CV, votre offre ou votre
-                  préparation d'entretien. Je m'appuie sur vos documents et je
-                  cite mes sources.
-                </p>
-                <div className="mt-6 grid w-full max-w-2xl gap-2 sm:grid-cols-3">
-                  {SUGGESTIONS.map((suggestion) => (
-                    <button
-                      key={suggestion}
-                      type="button"
-                      onClick={() => void sendContent(suggestion)}
-                      disabled={composerDisabled}
-                      className="rounded-xl border border-app-border bg-app-surface px-3 py-3 text-left text-xs leading-relaxed text-app-text-2 transition hover:border-brand-500/40 hover:bg-app-hover hover:text-app-text disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {suggestion}
-                    </button>
-                  ))}
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6">
+            <div className="mx-auto h-full max-w-3xl">
+              {loadingMessages ? (
+                <div className="flex h-full items-center justify-center">
+                  <CoachLoader size={28} />
                 </div>
-                <p className="mt-5 max-w-xl text-xs leading-relaxed text-app-subtle">
-                  Si une information n'est pas dans vos documents, Léo vous le
-                  dira clairement et pourra vous proposer des conseils
-                  généraux.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {messages.map((message) => (
-                  <MessageBubble key={message.id} message={message} />
-                ))}
-                {sending && (
-                  <div
-                    className="flex items-start gap-2.5"
-                    role="status"
-                    aria-live="polite"
-                  >
-                    <AssistantAvatar className="mt-0.5 h-8 w-8" />
-                    <div className="rounded-2xl rounded-tl-sm border border-app-border bg-app-surface-2 px-4 py-2.5 text-sm text-app-muted">
-                      <span className="inline-flex items-center gap-2">
-                        <Loader2
-                          className="h-3.5 w-3.5 animate-spin"
-                          aria-hidden="true"
-                        />
-                        Léo réfléchit…
-                      </span>
-                    </div>
+              ) : messagesError ? (
+                <div role="alert" className="flex h-full flex-col items-center justify-center text-center">
+                  <AlertCircle className="h-8 w-8 text-red-500" aria-hidden="true" />
+                  <p className="mt-3 text-sm text-app-muted">{messagesError}</p>
+                  <button type="button"
+                    onClick={() => { if (activeId !== null) void loadMessages(activeId); }}
+                    className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-app-border px-4 py-2 text-xs font-semibold text-app-text hover:bg-app-hover">
+                    <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Réessayer
+                  </button>
+                </div>
+              ) : showEmptyThread ? (
+                <div className="flex min-h-full flex-col items-center justify-center text-center">
+                  <AssistantAvatar className="h-20 w-20" icon="h-11 w-11" />
+                  <h2 className="mt-4 text-2xl font-bold text-app-text">Bonjour, je suis Léo</h2>
+                  <p className="mt-2 max-w-md text-sm text-app-muted">
+                    Préparons votre entretien à partir de votre CV et de vos offres.
+                  </p>
+                  <div className="mt-6 flex w-full max-w-lg flex-col gap-2">
+                    {SUGGESTIONS.map((suggestion) => (
+                      <button key={suggestion} type="button" disabled={composerDisabled}
+                        onClick={() => void sendContent(suggestion)}
+                        className="rounded-2xl border border-app-border bg-app-surface px-4 py-3 text-left text-sm text-app-text-2 transition hover:border-brand-500/50 hover:bg-app-hover disabled:opacity-50">
+                        {suggestion}
+                      </button>
+                    ))}
                   </div>
-                )}
-                <div ref={messagesEndRef} />
-              </div>
-            )}
+                </div>
+              ) : (
+                <div className="space-y-6">
+                  {messages.map((message) => (
+                    <MessageBubble key={message.id} message={message} />
+                  ))}
+                  {sending && (
+                    <div className="flex items-center gap-3 text-sm text-app-muted">
+                      <AssistantAvatar />
+                      <CoachLoader size={16} label="Léo réfléchit…" />
+                    </div>
+                  )}
+                  <div ref={messagesEndRef} />
+                </div>
+              )}
+            </div>
           </div>
 
-          <div className="shrink-0 border-t border-app-border bg-app-surface p-3 sm:p-4">
-            {sendError && (
-              <div className="mb-3 flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-xs text-red-600 dark:text-red-400">
-                <AlertCircle
-                  className="mt-0.5 h-4 w-4 shrink-0"
-                  aria-hidden="true"
-                />
-                <p className="min-w-0 flex-1 break-words">{sendError}</p>
+          <div className="shrink-0 px-3 pb-3 sm:px-4">
+            <div className="mx-auto max-w-3xl">
+              {sendError && (
+                <p role="alert" className="mb-2 rounded-xl bg-red-500/10 px-3 py-2 text-xs text-red-600 dark:text-red-400">
+                  {sendError}
+                </p>
+              )}
+              <div className="flex items-end gap-2 rounded-[26px] border border-app-border bg-app-surface-2 p-1.5 pl-4 transition focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20">
+                <label htmlFor="coach-message" className="sr-only">Écrivez votre message à Léo</label>
+                <textarea id="coach-message" ref={textareaRef} rows={1} value={input}
+                  onChange={(event) => setInput(event.target.value)}
+                  onKeyDown={handleKeyDown} maxLength={MAX_MESSAGE_LENGTH}
+                  disabled={composerDisabled} placeholder="Écrivez votre question à Léo…"
+                  className="max-h-40 flex-1 resize-none border-0 bg-transparent py-2 text-sm text-app-text outline-none placeholder:text-app-subtle focus:ring-0 disabled:opacity-60" />
+                <button type="button" onClick={() => void sendContent(input)}
+                  disabled={composerDisabled || !input.trim()} aria-label="Envoyer le message"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-500 text-slate-950 transition hover:bg-brand-400 disabled:opacity-40">
+                  <ArrowUp className="h-5 w-5" aria-hidden="true" />
+                </button>
               </div>
-            )}
-            <div className="flex items-end gap-2">
-              <label htmlFor="coach-message" className="sr-only">
-                Écrivez votre message à Léo
-              </label>
-              <textarea
-                id="coach-message"
-                ref={textareaRef}
-                value={input}
-                onChange={(event) => setInput(event.target.value)}
-                onKeyDown={handleTextareaKeyDown}
-                rows={1}
-                maxLength={MAX_MESSAGE_LENGTH}
-                disabled={composerDisabled}
-                placeholder="Écrivez votre question à Léo…"
-                className="max-h-40 min-h-[44px] flex-1 resize-none rounded-xl border border-app-border bg-app-surface-2 px-3 py-2.5 text-sm text-app-text outline-none transition placeholder:text-app-subtle focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:opacity-60"
-              />
-              <button
-                type="button"
-                onClick={() => void sendContent(input)}
-                disabled={sendDisabled}
-                aria-label="Envoyer le message"
-                title="Envoyer"
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-brand-600 to-brand-300 text-slate-950 transition hover:from-brand-500 hover:to-brand-400 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {sending ? (
-                  <Loader2
-                    className="h-4 w-4 animate-spin"
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <Send className="h-4 w-4" aria-hidden="true" />
-                )}
-              </button>
-            </div>
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-1 text-[11px] text-app-subtle">
-              <span>
-                Entrée pour envoyer · Maj+Entrée pour un retour à la ligne
-              </span>
-              <span>
-                {input.length}/{MAX_MESSAGE_LENGTH}
-              </span>
+              <div className="mt-1.5 flex justify-between gap-3 px-2 text-[11px] text-app-subtle">
+                <span>Vos documents et messages sont envoyés à un fournisseur d’IA.</span>
+                <span className="shrink-0">{input.length}/{MAX_MESSAGE_LENGTH}</span>
+              </div>
             </div>
           </div>
         </section>
